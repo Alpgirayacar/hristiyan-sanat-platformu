@@ -14,6 +14,20 @@ Already fixed on branch `Alvand` and waiting for review:
 
 The integration tests for both need Docker and have not been run yet.
 
+**Status 2026-11-28 (main):**
+
+| Item | State |
+| --- | --- |
+| Spec 0007 (file ownership), StaffGuard | Merged; their integration tests ran and pass |
+| 1 | Done: `guvenlik-duzeltmeleri` merged |
+| 2 | Done: the site sends `X-Client-Address`; the backend believes it only with the site key (`test_open_issues.py`). The panel still shares one bucket for its own users (few, staff and creators). |
+| 3 | Done: one notification per receiver, type, actor and work/creator |
+| 4 | Done: 60 writes a minute per member or creator (`MEMBER_WRITE_LIMIT_PER_MINUTE`), per worker |
+| 5 | Done: a blocked user's works and profile are not found by the site or members; their likes still count (open) |
+| 6, 7, 8 | Out of scope by the owner's decision (no comments, reports or blocking for now) |
+| App-store items | Out of scope for now (owner's decision) |
+| 9–16, smaller notes | Open |
+
 ---
 
 ## P1 — fix first

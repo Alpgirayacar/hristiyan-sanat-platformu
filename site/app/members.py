@@ -41,7 +41,8 @@ class MemberGateway:
         except MemberAuthError:
             pass
         try:
-            pair = self._client.refresh(session.refresh_token)
+            visitor = request.client.host if request.client else ""
+            pair = self._client.refresh(session.refresh_token, visitor)
         except MemberAuthError:
             return MemberCall(None, signed_out=True)
         renewed = replace(session, access_token=pair.access_token, refresh_token=pair.refresh_token)

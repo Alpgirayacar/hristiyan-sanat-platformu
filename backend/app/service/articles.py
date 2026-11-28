@@ -114,7 +114,8 @@ class ArticleService:
 
     def get(self, slug: str, published_only: bool) -> Article:
         article = self._uow.articles.by_slug(slug)
-        if article is None or (published_only and not article.is_published):
+        if article is None or (published_only and not self._uow.articles.is_visible(article.id)):
+            # Drafts, and the works of a blocked uploader, are not found for the site.
             raise NotFoundError("article", slug)
         return article
 

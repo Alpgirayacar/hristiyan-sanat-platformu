@@ -12,6 +12,7 @@ from app.core.pagination import Page, PageRequest
 from app.models.content import WORK_STATUS_PUBLISHED, Article, ArticleAuthor, Author
 from app.models.social import Follow, Notification, WorkLike, WorkSave
 from app.repositories.base import SqlRepository
+from app.repositories.content import creator_is_active, owner_is_active
 
 
 class _PairRepository[T: (WorkLike, WorkSave)](SqlRepository[T]):
@@ -53,14 +54,20 @@ class WorkLikeRepository(_PairRepository[WorkLike]):
         recent = (
             select(Article)
             .join(WorkLike, WorkLike.article_id == Article.id)
-            .where(Article.status == WORK_STATUS_PUBLISHED, WorkLike.created_at >= since)
+            .where(
+                Article.status == WORK_STATUS_PUBLISHED,
+                owner_is_active(),
+                WorkLike.created_at >= since,
+            )
             .group_by(Article.id)
             .order_by(func.count().desc(), Article.id.desc())
             .limit(1)
         )
         ever = (
             select(Article)
-            .where(Article.status == WORK_STATUS_PUBLISHED, Article.like_count > 0)
+            .where(
+                Article.status == WORK_STATUS_PUBLISHED, owner_is_active(), Article.like_count > 0
+            )
             .order_by(Article.like_count.desc(), Article.id.desc())
             .limit(1)
         )
@@ -75,7 +82,7 @@ class WorkLikeRepository(_PairRepository[WorkLike]):
             select(Author)
             .join(ArticleAuthor, ArticleAuthor.author_id == Author.id)
             .join(Article, Article.id == ArticleAuthor.article_id)
-            .where(Article.status == WORK_STATUS_PUBLISHED)
+            .where(Article.status == WORK_STATUS_PUBLISHED, owner_is_active(), creator_is_active())
             .group_by(Author.id)
         )
         recent = (
@@ -103,7 +110,11 @@ class WorkSaveRepository(_PairRepository[WorkSave]):
         query: Select[Any] = (
             select(Article)
             .join(WorkSave, WorkSave.article_id == Article.id)
-            .where(WorkSave.user_id == user_id, Article.status == WORK_STATUS_PUBLISHED)
+            .where(
+                WorkSave.user_id == user_id,
+                Article.status == WORK_STATUS_PUBLISHED,
+                owner_is_active(),
+            )
             .order_by(WorkSave.created_at.desc(), Article.id.desc())
         )
         total = self.count(query)
@@ -151,3 +162,14 @@ class FollowRepository(SqlRepository[Follow]):
 
 class NotificationRepository(SqlRepository[Notification]):
     model = Notification
+
+    def exists_for(self, user_id: int, kind: str, actor: int, article_id: int | None) -> bool:
+        query = select(Notification.id).where(
+            Notification.user_id == user_id,
+            Notification.type == kind,
+            Notification.actor_user_id == actor,
+            Notification.article_id.is_(None)
+            if article_id is None
+            else Notification.article_id == article_id,
+        )
+        return self.session.scalars(query.limit(1)).first() is not None

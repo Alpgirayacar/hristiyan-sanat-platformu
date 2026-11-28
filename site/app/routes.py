@@ -325,7 +325,7 @@ class SitePages:
             return self._renderer.error(request, 404)
         if not self._csrf.verify(request.cookies.get(CsrfTokens.COOKIE_NAME), csrf_token):
             return self._renderer.error(request, 403)
-        pair = self._client.dev_login(email.strip())
+        pair = self._client.dev_login(email.strip(), self._ip(request))
         me = self._client.me(pair.access_token)
         session = MemberSession(
             name=me.name or me.email,
@@ -352,7 +352,7 @@ class SitePages:
         session = self._members.read(cookie)
         if session is not None:
             try:
-                self._client.logout(session.refresh_token)
+                self._client.logout(session.refresh_token, self._ip(request))
             except ApiUnavailableError:
                 logger.warning("backend sign-out failed; site cookie cleared anyway")
         response = RedirectResponse(Paths.HOME, status_code=303)

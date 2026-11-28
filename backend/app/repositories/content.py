@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
 
-from sqlalchemy import Select, delete, exists, select, update
+from sqlalchemy import ColumnElement, Select, delete, exists, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -17,7 +17,25 @@ from app.models.content import (
     Tag,
     article_tags,
 )
+from app.models.users import User
 from app.repositories.base import SqlRepository, like_pattern
+
+
+def owner_is_active() -> ColumnElement[bool]:
+    """A work shows on the site only while its uploader is not blocked (or it has none)."""
+    return or_(
+        Article.owner_user_id.is_(None),
+        exists().where(User.id == Article.owner_user_id, User.is_active.is_(True)),
+    )
+
+
+def creator_is_active() -> ColumnElement[bool]:
+    """A creator profile shows on the site only while its user is not blocked (or it has none)."""
+    return or_(
+        Author.user_id.is_(None),
+        exists().where(User.id == Author.user_id, User.is_active.is_(True)),
+    )
+
 
 ArticleSort = Literal["published", "created", "views", "title"]
 _ARTICLE_ORDER: dict[str, tuple[Any, ...]] = {
@@ -96,6 +114,14 @@ class AuthorRepository(SluggedRepository[Author]):
     def list_all(self) -> list[Author]:
         return list(self.session.scalars(select(Author).order_by(Author.name)).unique())
 
+    def list_visible(self) -> list[Author]:
+        query = select(Author).where(creator_is_active()).order_by(Author.name)
+        return list(self.session.scalars(query).unique())
+
+    def is_visible(self, author_id: int) -> bool:
+        query = select(exists().where(Author.id == author_id, creator_is_active()))
+        return bool(self.session.scalar(query))
+
     def by_user(self, user_id: int) -> Author | None:
         return self.get_by(user_id=user_id)
 
@@ -113,7 +139,7 @@ class ArticleRepository(SluggedRepository[Article]):
     def _query(self, criteria: ArticleFilter) -> Select[Any]:
         query = select(Article)
         if criteria.published_only:
-            query = query.where(Article.status == STATUS_PUBLISHED)
+            query = query.where(Article.status == STATUS_PUBLISHED, owner_is_active())
         elif criteria.status is not None:
             query = query.where(Article.status == criteria.status)
         if criteria.category_id is not None:
@@ -139,6 +165,15 @@ class ArticleRepository(SluggedRepository[Article]):
         if criteria.owner_user_id is not None:
             query = query.where(Article.owner_user_id == criteria.owner_user_id)
         return query.order_by(*_ARTICLE_ORDER[criteria.sort], Article.id.desc())
+
+    def is_visible(self, article_id: int) -> bool:
+        """Published and its uploader not blocked: what the site and members may see."""
+        query = select(
+            exists().where(
+                Article.id == article_id, Article.status == STATUS_PUBLISHED, owner_is_active()
+            )
+        )
+        return bool(self.session.scalar(query))
 
     def increment_views(self, article_id: int) -> int:
         statement = (

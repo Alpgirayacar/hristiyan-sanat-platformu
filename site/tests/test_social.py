@@ -123,6 +123,8 @@ def test_an_expired_access_token_is_renewed_silently(
     assert renewed is not None
     assert renewed.access_token == "b" * 40
     assert renewed.refresh_token == "s" * 40
+    # The site names the visitor for the backend's per-visitor sign-in limit.
+    assert refresh.calls.last.request.headers["x-client-address"]
 
 
 def test_a_refused_refresh_signs_the_member_out(

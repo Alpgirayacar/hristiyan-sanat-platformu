@@ -174,8 +174,13 @@ class ApiClient:
         data = self._get(self.DEV_ACCOUNTS)
         return [self._parse(DevAccount, item) for item in data]
 
-    def dev_login(self, email: str) -> TokenPair:
-        response = self._send("POST", self.DEV_LOGIN, json={"client": "site", "email": email})
+    def dev_login(self, email: str, visitor: str = "") -> TokenPair:
+        response = self._send(
+            "POST",
+            self.DEV_LOGIN,
+            json={"client": "site", "email": email},
+            headers=self._visitor(visitor),
+        )
         self._check(response)
         return self._parse(TokenPair, self._json(response))
 
@@ -184,14 +189,25 @@ class ApiClient:
         self._check(response)
         return self._parse(Me, self._json(response))
 
-    def logout(self, refresh_token: str) -> None:
-        self._post(self.LOGOUT, {"refresh_token": refresh_token})
+    def logout(self, refresh_token: str, visitor: str = "") -> None:
+        response = self._send(
+            "POST",
+            self.LOGOUT,
+            json={"refresh_token": refresh_token},
+            headers=self._visitor(visitor),
+        )
+        self._check(response)
 
     def discover(self) -> Discover:
         return self._parse(Discover, self._get(self.DISCOVER))
 
-    def refresh(self, refresh_token: str) -> TokenPair:
-        response = self._send("POST", self.REFRESH, json={"refresh_token": refresh_token})
+    def refresh(self, refresh_token: str, visitor: str = "") -> TokenPair:
+        response = self._send(
+            "POST",
+            self.REFRESH,
+            json={"refresh_token": refresh_token},
+            headers=self._visitor(visitor),
+        )
         if response.status_code in (401, 403):
             raise MemberAuthError("refresh refused")
         self._check(response)
@@ -216,6 +232,11 @@ class ApiClient:
         return self._parse(
             ArticlePage, self._member("GET", self.SAVED, access_token, params=params)
         )
+
+    @staticmethod
+    def _visitor(address: str) -> dict[str, str]:
+        """The visitor's address for the backend's sign-in limit (believed only with our key)."""
+        return {"X-Client-Address": address} if address else {}
 
     def _member(self, method: str, path: str, access_token: str, **kwargs: Any) -> Any:
         headers = {"Authorization": f"Bearer {access_token}"}

@@ -218,6 +218,9 @@ def create_app(settings: Settings | None = None, *, storage: FileStorage | None 
     )
     app.state.container = container
     app.state.auth_rate_limiter = SlidingWindowRateLimiter(settings.auth_rate_limit_per_minute)
+    app.state.member_write_limiter = SlidingWindowRateLimiter(
+        settings.member_write_limit_per_minute
+    )
 
     app.add_middleware(AuditMiddleware, container=container)  # innermost
     app.add_middleware(RequestIdMiddleware)

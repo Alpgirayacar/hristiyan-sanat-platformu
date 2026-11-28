@@ -176,6 +176,10 @@ class AuthService:
 
     # --- identifying a request -------------------------------------------------
 
+    def is_site_key(self, api_key: str | None) -> bool:
+        """The public site's key (constant-time compare). Only the site may name a visitor."""
+        return bool(api_key) and hmac.compare_digest(str(api_key).encode(), self._site_key.encode())
+
     def identify(self, authorization: str | None, api_key: str | None) -> Caller:
         if authorization:
             scheme, _, token = authorization.partition(" ")

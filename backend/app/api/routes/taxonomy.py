@@ -15,6 +15,7 @@ from app.api.schemas.content import (
     TagOut,
     TagUpdate,
 )
+from app.service.auth import EDITOR
 
 router = APIRouter()
 
@@ -73,14 +74,22 @@ def delete_tag(slug: str, services: Services, _: CurrentCaller) -> None:
 
 
 @router.get("/authors", response_model=list[AuthorOut], tags=["authors"])
-def list_authors(services: Services, _: CurrentCaller) -> list[AuthorOut]:
+def list_authors(services: Services, caller: CurrentCaller) -> list[AuthorOut]:
     present = Presenter(services)
-    return [present.author(a) for a in services.authors.list_all()]
+    authors = (
+        services.authors.list_all() if caller.at_least(EDITOR) else services.authors.list_visible()
+    )
+    return [present.author(a) for a in authors]
 
 
 @router.get("/authors/{slug}", response_model=AuthorOut, tags=["authors"])
-def get_author(slug: str, services: Services, _: CurrentCaller) -> AuthorOut:
-    return Presenter(services).author(services.authors.get(slug))
+def get_author(slug: str, services: Services, caller: CurrentCaller) -> AuthorOut:
+    author = (
+        services.authors.get(slug)
+        if caller.at_least(EDITOR)
+        else services.authors.get_visible(slug)
+    )
+    return Presenter(services).author(author)
 
 
 @router.post("/authors", response_model=AuthorOut, status_code=201, tags=["authors"])

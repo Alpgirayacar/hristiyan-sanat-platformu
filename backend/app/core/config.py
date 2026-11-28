@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     api_docs_enabled: bool = False
     # Requests per minute per client address on the sign-in endpoints.
     auth_rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
+    # Writes (likes, saves, follows, uploads) per member or creator per minute. Kept in each
+    # worker's memory: with N workers the real limit is N times this.
+    member_write_limit_per_minute: int = Field(default=60, ge=1, le=10000)
 
     @model_validator(mode="after")
     def _check_secrets(self) -> Settings:

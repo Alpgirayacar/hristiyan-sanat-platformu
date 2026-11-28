@@ -148,6 +148,16 @@ class AuthorService(NamedEntityService[Author]):
     def repository(self) -> AuthorRepository:
         return self._uow.authors
 
+    def list_visible(self) -> list[Author]:
+        """For the site and members: blocked creators are left out."""
+        return self._uow.authors.list_visible()
+
+    def get_visible(self, slug: str) -> Author:
+        author = self.get(slug)
+        if not self._uow.authors.is_visible(author.id):
+            raise NotFoundError("author", slug)
+        return author
+
     def _new(self, fields: dict[str, Any]) -> Author:
         return Author(**{k: v for k, v in fields.items() if k != "avatar_file_id"})
 

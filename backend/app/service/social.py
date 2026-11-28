@@ -6,7 +6,8 @@ Rules:
   one, is a no-op, and the like counter moves only when a row really appeared or went.
   Nobody follows their own creator profile.
   A new like or follower leaves a notification for the work's owner / the creator, never for
-  oneself.
+  oneself, and only once per person and work (or creator): like, unlike, like again does not
+  notify again.
 """
 
 from dataclasses import dataclass
@@ -18,7 +19,6 @@ from app.core.pagination import Page, PageRequest
 from app.models.content import (
     KIND_ARTWORK,
     KIND_CARTOON,
-    WORK_STATUS_PUBLISHED,
     Article,
     Author,
 )
@@ -142,7 +142,7 @@ class SocialService:
 
     def _published(self, slug: str) -> Article:
         work = self._uow.articles.by_slug(slug)
-        if work is None or work.status != WORK_STATUS_PUBLISHED:
+        if work is None or not self._uow.articles.is_visible(work.id):
             raise NotFoundError("work", slug)
         return work
 
@@ -154,6 +154,8 @@ class SocialService:
 
     def _notify(self, to: int | None, kind: str, actor: int, article_id: int | None) -> None:
         if to is None or to == actor:
+            return
+        if self._uow.notifications.exists_for(to, kind, actor, article_id):
             return
         self._uow.session.add(
             Notification(user_id=to, type=kind, actor_user_id=actor, article_id=article_id)
