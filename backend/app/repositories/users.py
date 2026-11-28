@@ -2,26 +2,24 @@ from datetime import datetime
 
 from sqlalchemy import func, select, update
 
-from app.models.users import ROLE_SUPERADMIN, AdminUser, AuditLog, AuthSession, RefreshToken
+from app.models.users import ROLE_SUPERADMIN, AuditLog, AuthSession, RefreshToken, User
 from app.repositories.base import SqlRepository
 
 
-class AdminUserRepository(SqlRepository[AdminUser]):
-    model = AdminUser
+class AdminUserRepository(SqlRepository[User]):
+    model = User
 
-    def by_email(self, email: str) -> AdminUser | None:
+    def by_email(self, email: str) -> User | None:
         return self.get_by(email=email.strip().lower())
 
-    def list_all(self) -> list[AdminUser]:
-        return list(self.session.scalars(select(AdminUser).order_by(AdminUser.email)))
+    def list_all(self) -> list[User]:
+        return list(self.session.scalars(select(User).order_by(User.email)))
 
     def count_all(self) -> int:
         return self.count()
 
     def count_active_superadmins(self) -> int:
-        query = select(func.count()).where(
-            AdminUser.role == ROLE_SUPERADMIN, AdminUser.is_active.is_(True)
-        )
+        query = select(func.count()).where(User.role == ROLE_SUPERADMIN, User.is_active.is_(True))
         return self.session.scalar(query) or 0
 
 

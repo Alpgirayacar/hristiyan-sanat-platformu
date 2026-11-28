@@ -7,7 +7,7 @@ BR-n numarasıyla yazar. Her kural en az bir testle korunur.
 
 | Kavram | Tablo | Açıklama |
 |---|---|---|
-| Panel kullanıcısı | `admin_users` | Google adresiyle giren kişi. Rolü `superadmin`, `admin` ya da `editor` olur. Şifre tutulmaz. |
+| Kullanıcı | `users` | Google (ileride Apple) ile giren kişi. Rolü `superadmin`, `admin`, `editor`, `creator` ya da `member` olur. Şifre tutulmaz. Ayrıntı: `docs/product-plan.md`. |
 | Oturum | `auth_sessions`, `refresh_tokens` | Bir girişin ömrü. Refresh token tek kullanımlıktır. |
 | Dosya | `stored_files` | Depodaki bir dosya: görsel, ses ya da belge. Rastgele anahtarla saklanır. |
 | Ek | `file_attachments` | Bir nesneye bir rolde bağlı, sıralı dosyalar (ör. makale belgeleri). |

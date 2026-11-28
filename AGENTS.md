@@ -48,6 +48,7 @@ Flow: **mini-spec → short plan → "tamam" → code → `scripts/check` green 
 | Architecture & boundaries | `docs/architecture.md` |
 | How to add a module (step by step) | `docs/extending.md` |
 | Domain language & business rules | `docs/domain.md` |
+| Product plan (roles, work kinds, moderation) | `docs/product-plan.md` |
 | Coding conventions | `docs/conventions.md` |
 | Testing rules | `docs/testing.md` |
 | Security rules | `docs/security.md` |

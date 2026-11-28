@@ -1,7 +1,15 @@
 """SQLAlchemy models. Importing this package registers every table on `Base.metadata`."""
 
 from app.models.base import STATUS_DRAFT, STATUS_PUBLISHED, STATUSES, Base, Entity
-from app.models.content import Article, ArticleAuthor, ArticleView, Author, Category, Tag
+from app.models.content import (
+    Article,
+    ArticleAuthor,
+    ArticleView,
+    Author,
+    Category,
+    CreatorField,
+    Tag,
+)
 from app.models.files import FileAttachment, StoredFile
 from app.models.site import (
     CloudflareDailyStat,
@@ -10,13 +18,13 @@ from app.models.site import (
     SiteEventDaily,
     SiteSetting,
 )
-from app.models.users import AdminUser, AuditLog, AuthSession, RefreshToken
+from app.models.social import Comment, Follow, Notification, Report, WorkLike, WorkSave
+from app.models.users import AuditLog, AuthSession, RefreshToken, User
 
 __all__ = [
     "STATUSES",
     "STATUS_DRAFT",
     "STATUS_PUBLISHED",
-    "AdminUser",
     "Article",
     "ArticleAuthor",
     "ArticleView",
@@ -26,13 +34,21 @@ __all__ = [
     "Base",
     "Category",
     "CloudflareDailyStat",
+    "Comment",
     "ContactMessage",
+    "CreatorField",
     "Entity",
     "FileAttachment",
+    "Follow",
+    "Notification",
     "Redirect",
     "RefreshToken",
+    "Report",
     "SiteEventDaily",
     "SiteSetting",
     "StoredFile",
     "Tag",
+    "User",
+    "WorkLike",
+    "WorkSave",
 ]

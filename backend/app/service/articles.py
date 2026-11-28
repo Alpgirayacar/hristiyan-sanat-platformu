@@ -226,6 +226,10 @@ class ArticleService:
         article.status = status
         if status == STATUS_PUBLISHED and article.published_at is None:
             article.published_at = self._clock.now()
+        # Only staff reach this path (editors and up publish directly); publishing is their
+        # rights declaration. The creator flow (pending review) will ask the uploader to declare.
+        if status != STATUS_DRAFT and article.rights_declared_at is None:
+            article.rights_declared_at = self._clock.now()
 
     def _set_authors(self, article: Article, slugs: Sequence[str]) -> None:
         authors = [self._get_named(self._uow.authors, "author", slug) for slug in slugs]

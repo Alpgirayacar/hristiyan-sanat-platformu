@@ -1,7 +1,13 @@
-# python-base-big-layered
+# Hristiyan sanat platformu (geçici ad)
 
-Katmanlı içerik sitesi projeleri için **başlangıç şablonu**. Yeni bir proje sıfırdan yazılmaz; bu
-repo kopyalanır, adı değiştirilir ve projeye özel modüller eklenir.
+Hristiyan içerik üreticilerinin şiir, ilahi, dua, makale, hikâye, karikatür ve görsellerini
+paylaştığı, herkesin okuyup dinleyebildiği bir platform. Hackathon projesi.
+
+- Ürün planı, roller, eser türleri ve veri modeli: [`docs/product-plan.md`](docs/product-plan.md)
+- Güvenlik kuralları: [`docs/security.md`](docs/security.md)
+
+Proje [`python-base-big-layered`](docs/architecture.md) şablonundan türetildi. Aşağıdaki bölümler
+şablonun kendi açıklamasıdır.
 
 - **`backend/`**: FastAPI, yalnızca JSON API (`/api/v1`). Veritabanına bağlanan tek uygulama.
   İş kurallarının hepsi burada durur.

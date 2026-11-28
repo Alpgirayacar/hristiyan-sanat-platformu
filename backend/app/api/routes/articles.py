@@ -24,7 +24,7 @@ from app.api.schemas.content import (
 from app.api.uploads import read_limited
 from app.core.pagination import MAX_LIMIT, PageRequest
 from app.service.articles import ArticleInput, ArticleQuery
-from app.service.auth import Caller
+from app.service.auth import EDITOR, Caller
 from app.service.documents import MAX_BYTES as IMPORT_MAX_BYTES
 from app.service.files.service import AttachmentInput
 
@@ -32,7 +32,9 @@ router = APIRouter(prefix="/articles", tags=["articles"])
 
 
 def _published_only(caller: Caller) -> bool:
-    return not caller.is_person
+    # Drafts, pending and rejected works are staff only. A signed-in member or creator is a
+    # person too, so "is a person" is not enough here (a creator sees their own via /me/works).
+    return not caller.at_least(EDITOR)
 
 
 @router.get("", response_model=PageOut[ArticleItem])

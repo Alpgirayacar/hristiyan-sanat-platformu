@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from app.core.clock import Clock
 from app.core.errors import ConflictError, NotFoundError, RuleViolationError
-from app.models.users import ROLE_SUPERADMIN, ROLES, AdminUser
+from app.models.users import ROLE_SUPERADMIN, ROLES, User
 from app.repositories.unit_of_work import UnitOfWork
 from app.service.auth import Caller
 
@@ -32,25 +32,25 @@ class UserService:
         self._uow = uow
         self._clock = clock
 
-    def list_all(self) -> list[AdminUser]:
+    def list_all(self) -> list[User]:
         return self._uow.users.list_all()
 
-    def get(self, user_id: int) -> AdminUser:
+    def get(self, user_id: int) -> User:
         user = self._uow.users.get(user_id)
         if user is None:
             raise NotFoundError("user", user_id)
         return user
 
-    def create(self, data: UserInput) -> AdminUser:
+    def create(self, data: UserInput) -> User:
         email = data.email.strip().lower()
         self._check_role(data.role)
         if self._uow.users.by_email(email) is not None:
             raise ConflictError("user_exists", "a user with this address exists")
-        user = self._uow.users.add(AdminUser(email=email, name=data.name.strip(), role=data.role))
+        user = self._uow.users.add(User(email=email, name=data.name.strip(), role=data.role))
         self._uow.commit()
         return user
 
-    def update(self, actor: Caller, user_id: int, change: UserChange) -> AdminUser:
+    def update(self, actor: Caller, user_id: int, change: UserChange) -> User:
         user = self.get(user_id)
         ends_sessions = False
         if change.name is not None:
@@ -85,11 +85,11 @@ class UserService:
             raise RuleViolationError("role_invalid")
 
     @staticmethod
-    def _not_self(actor: Caller, user: AdminUser, what: str) -> None:
+    def _not_self(actor: Caller, user: User, what: str) -> None:
         if actor.user_id == user.id:
             raise RuleViolationError(f"cannot_change_{what}")
 
-    def _keep_a_superadmin(self, user: AdminUser) -> None:
+    def _keep_a_superadmin(self, user: User) -> None:
         if (
             user.role == ROLE_SUPERADMIN
             and user.is_active

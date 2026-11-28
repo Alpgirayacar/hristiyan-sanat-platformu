@@ -9,7 +9,7 @@ Callers:
   anonymous  nothing (only the health check accepts it).
 
 Sign-in is Google only: the client sends a Google ID token, we verify it (app.integrations) and
-look the address up in admin_users. Refresh tokens are opaque, stored as sha256, single use:
+look the address up in users. Refresh tokens are opaque, stored as sha256, single use:
 each refresh returns a new pair; presenting a used one revokes the whole session (token theft).
 """
 
@@ -29,11 +29,14 @@ from app.core.errors import AuthenticationError, PermissionDeniedError, ServiceU
 from app.integrations.identity import IdentityError, IdentityVerifier
 from app.models.users import (
     ROLE_ADMIN,
+    ROLE_CREATOR,
     ROLE_EDITOR,
+    ROLE_MEMBER,
     ROLE_SUPERADMIN,
-    AdminUser,
+    ROLES,
     AuthSession,
     RefreshToken,
+    User,
 )
 from app.repositories.unit_of_work import UnitOfWork
 
@@ -42,6 +45,8 @@ logger = logging.getLogger("app.auth")
 ANONYMOUS = "anonymous"
 SITE = "site"
 # The roles under names the API layer may import (it may not import app.models: FD-2).
+MEMBER = ROLE_MEMBER
+CREATOR = ROLE_CREATOR
 EDITOR = ROLE_EDITOR
 ADMIN = ROLE_ADMIN
 SUPERADMIN = ROLE_SUPERADMIN
@@ -50,7 +55,15 @@ LEEWAY_SECONDS = 10
 DEV_EMAIL = "dev@localhost"
 CLIENTS = frozenset({"panel", "mobile"})
 # Higher number = more rights; every role may do what the roles below it may.
-RANK = {ANONYMOUS: 0, SITE: 1, ROLE_EDITOR: 2, ROLE_ADMIN: 3, ROLE_SUPERADMIN: 4}
+RANK = {
+    ANONYMOUS: 0,
+    SITE: 1,
+    ROLE_MEMBER: 2,
+    ROLE_CREATOR: 3,
+    ROLE_EDITOR: 4,
+    ROLE_ADMIN: 5,
+    ROLE_SUPERADMIN: 6,
+}
 
 
 @dataclass(frozen=True)
@@ -62,7 +75,7 @@ class Caller:
 
     @property
     def is_person(self) -> bool:
-        return self.kind in (ROLE_EDITOR, ROLE_ADMIN, ROLE_SUPERADMIN)
+        return self.kind in ROLES
 
     def at_least(self, kind: str) -> bool:
         return RANK[self.kind] >= RANK[kind]
@@ -86,7 +99,7 @@ class AccessTokenService:
         self.lifetime = timedelta(minutes=settings.access_token_minutes)
         self._clock = clock
 
-    def issue(self, user: AdminUser, session: AuthSession) -> str:
+    def issue(self, user: User, session: AuthSession) -> str:
         now = self._clock.now()
         claims = {
             "iss": self._issuer,
@@ -210,7 +223,7 @@ class AuthService:
         user = self._uow.users.by_email(DEV_EMAIL)
         if user is None:
             user = self._uow.users.add(
-                AdminUser(email=DEV_EMAIL, name="Developer", role=ROLE_SUPERADMIN)
+                User(email=DEV_EMAIL, name="Developer", role=ROLE_SUPERADMIN)
             )
         return self._open_session(user, client)
 
@@ -239,7 +252,7 @@ class AuthService:
             found.session.revoked_at = self._clock.now()
             self._uow.commit()
 
-    def _open_session(self, user: AdminUser, client: str) -> TokenPair:
+    def _open_session(self, user: User, client: str) -> TokenPair:
         now = self._clock.now()
         user.last_login_at = now
         session = self._uow.auth_sessions.add(
@@ -253,7 +266,7 @@ class AuthService:
         self._uow.commit()
         return pair
 
-    def _pair(self, user: AdminUser, session: AuthSession) -> TokenPair:
+    def _pair(self, user: User, session: AuthSession) -> TokenPair:
         refresh = secrets.token_urlsafe(32)
         self._uow.refresh_tokens.add(
             RefreshToken(session_id=session.id, token_hash=hash_token(refresh))
@@ -271,6 +284,6 @@ class AuthService:
         if not emails or self._uow.users.count_all() > 0:
             return []
         for email in emails:
-            self._uow.users.add(AdminUser(email=email, role=ROLE_SUPERADMIN))
+            self._uow.users.add(User(email=email, role=ROLE_SUPERADMIN))
         self._uow.commit()
         return emails

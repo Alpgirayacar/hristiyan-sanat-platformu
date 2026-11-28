@@ -28,7 +28,7 @@ gevşetmek gerekirse bunun gerekçesi bir ADR'ye (`docs/decisions/`) yazılır.
   - İmza Google'ın yayımladığı anahtarlarla doğrulanır (RS256).
   - `iss` Google olmalı, `aud` bizim istemci kimliklerimizden biri olmalı (`GOOGLE_CLIENT_IDS`).
   - `exp` denetlenir ve `email_verified=true` olmalı.
-- Adres `admin_users` tablosunda yoksa ya da kullanıcı durdurulmuşsa yanıt 403 `user_not_allowed`
+- Adres `users` tablosunda yoksa ya da kullanıcı durdurulmuşsa yanıt 403 `user_not_allowed`
   olur. "Bilinmiyor" ile "durdurulmuş" aynı cevabı alır, böylece adres listesi yoklanamaz.
 - **Access token:** bizim JWT'miz, HS256, 15 dakika.
   - İçindeki alanlar: `iss`, `aud`, `typ=access`, `sub` (kullanıcı), `sid` (oturum), `iat`,
