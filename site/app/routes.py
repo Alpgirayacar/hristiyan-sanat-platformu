@@ -31,6 +31,18 @@ logger = logging.getLogger("site.pages")
 
 PageNumber = Annotated[int, Query(ge=1, le=10_000)]
 FormText = Annotated[str, Form(max_length=10_000)]
+# The work kinds the list can be filtered by, in menu order (Turkish names in _names.html).
+WORK_KINDS = (
+    "poem",
+    "hymn",
+    "prayer",
+    "story",
+    "testimony",
+    "article",
+    "prose",
+    "cartoon",
+    "artwork",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,11 +165,20 @@ class SitePages:
         context = {"articles": latest.items, "picks": self._picks()}
         return self._renderer.page(request, "home.html", context)
 
-    def articles(self, request: Request, page: PageNumber = 1) -> HTMLResponse:
-        result = self._page_of(page)
+    def articles(
+        self,
+        request: Request,
+        page: PageNumber = 1,
+        kind: Annotated[str, Query(max_length=20)] = "",
+    ) -> HTMLResponse:
+        kind = kind if kind in WORK_KINDS else ""
+        result = self._page_of(page, kind=kind or None)
         context = {
             "articles": result.items,
             "pager": Pager.of(result, page, self.LIST_SIZE),
+            "pager_query": f"kind={kind}&" if kind else "",
+            "kinds": WORK_KINDS,
+            "kind": kind,
             "picks": self._picks(),
         }
         return self._renderer.page(request, "articles.html", context)
@@ -454,11 +475,16 @@ class SitePages:
     # --- helpers -------------------------------------------------------------------------
 
     def _page_of(
-        self, page: int, *, category: str | None = None, tag: str | None = None
+        self,
+        page: int,
+        *,
+        category: str | None = None,
+        tag: str | None = None,
+        kind: str | None = None,
     ) -> ArticlePage:
         offset = (page - 1) * self.LIST_SIZE
         result = self._client.articles(
-            limit=self.LIST_SIZE, offset=offset, category=category, tag=tag
+            limit=self.LIST_SIZE, offset=offset, category=category, tag=tag, kind=kind
         )
         if page > 1 and not result.items:
             raise NotFoundError("page out of range")

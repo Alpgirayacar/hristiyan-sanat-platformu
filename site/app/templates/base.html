@@ -13,20 +13,23 @@
 </head>
 <body class="{% block body_class %}{% endblock %}" data-beacon="{{ paths.BEACON }}">
   <header class="site-header">
-    {% block header %}
-    <a class="brand" href="{{ paths.HOME }}" data-click="nav"><img src="{{ paths.static('logo-mark.png') }}" alt="" width="40" height="44"><span>CALMIH</span></a>
-    {% endblock %}
-    <nav class="site-nav" aria-label="Ana menü">
-      {% block nav %}
-      <ul>
-        <li><a href="{{ paths.ARTICLES }}" data-click="nav">Eserler</a></li>
-        <li><a href="{{ panel_url }}/login" data-click="nav">Yazar ol</a></li>
-        {% if not member %}<li><a href="{{ paths.LOGIN }}" data-click="nav">Okuyucu ol</a></li>{% endif %}
-        <li><a href="{{ paths.SEARCH }}" data-click="nav">Ara</a></li>
-      </ul>
+    <div class="header-left">
+      {% block header %}
+      <a class="brand" href="{{ paths.HOME }}" data-click="nav"><img src="{{ paths.static('logo-mark.png') }}" alt="" width="40" height="44"><span>CALMIH</span></a>
       {% endblock %}
-    </nav>
+      <nav class="site-nav" aria-label="Ana menü">
+        {% block nav %}
+        <ul>
+          <li><a href="{{ paths.ARTICLES }}" data-click="nav">Eserler</a></li>
+          <li><a href="{{ paths.ARTICLES }}?kind=hymn" data-click="nav">İlahiler</a></li>
+          <li><a href="{{ paths.ARTICLES }}?kind=poem" data-click="nav">Şiirler</a></li>
+          <li><a href="{{ paths.SEARCH }}" data-click="nav">Ara</a></li>
+        </ul>
+        {% endblock %}
+      </nav>
+    </div>
     <div class="member">
+      <a class="member-link" href="{{ panel_url }}/login" data-click="nav">Yazar ol</a>
       {% if member %}
       <a class="avatar-link" href="{{ paths.SAVED }}" data-click="nav">
         <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="15" r="6" fill="currentColor"/><path d="M8 32c3-6 8-8 12-8s9 2 12 8" fill="currentColor"/></svg>
@@ -38,6 +41,7 @@
         <button type="submit">Çıkış</button>
       </form>
       {% else %}
+      <a class="member-link" href="{{ paths.LOGIN }}" data-click="nav">Okuyucu ol</a>
       <a class="avatar-link" href="{{ paths.LOGIN }}" data-click="nav">
         <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="15" r="6" fill="currentColor"/><path d="M8 32c3-6 8-8 12-8s9 2 12 8" fill="currentColor"/></svg>
         <span>Giriş yap</span>

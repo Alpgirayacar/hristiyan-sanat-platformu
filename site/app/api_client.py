@@ -107,6 +107,7 @@ class ApiClient:
         category: str | None = None,
         tag: str | None = None,
         search: str | None = None,
+        kind: str | None = None,
     ) -> ArticlePage:
         params: dict[str, str | int] = {
             "limit": max(1, min(limit, self.MAX_LIMIT)),
@@ -119,6 +120,8 @@ class ApiClient:
             params["tag"] = self.checked_slug(tag)
         if search:
             params["search"] = search[:SEARCH_MAX_LENGTH]
+        if kind is not None:
+            params["kind"] = self.checked_slug(kind)
         return self._parse(ArticlePage, self._get(self.ARTICLES, params))
 
     def article(self, slug: str) -> ArticleDetail:

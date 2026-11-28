@@ -2,7 +2,7 @@
 {% block title %}{{ term.name }}{% endblock %}
 {% block description %}{{ term.description if kind == "category" else "" }}{% endblock %}
 {% block main %}
-<div class="feed-main prose-page">
+<div class="page-wrap prose-page">
 <h1>{% if kind == "category" %}Konu{% else %}Etiket{% endif %}: {{ term.name }}</h1>
 {% if kind == "category" and term.description %}<p>{{ term.description }}</p>{% endif %}
 {% include "_article_list.html" %}

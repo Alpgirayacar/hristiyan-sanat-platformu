@@ -1,12 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Eserler{% endblock %}
+{% import "_names.html" as names %}
+{% block title %}{{ names.KIND_PLURALS[kind] if kind else "Eserler" }}{% endblock %}
 {% block main %}
-<div class="feed">
-  <div class="feed-main">
-    <h1>Eserler</h1>
-    {% include "_article_list.html" %}
-    {% include "_pager.html" %}
-  </div>
-  {% include "_picks.html" %}
+<div class="page-wrap">
+  <h1 class="page-title">{{ names.KIND_PLURALS[kind] if kind else "Eserler" }}</h1>
+
+  <nav class="chips" aria-label="Türe göre">
+    <a href="{{ paths.ARTICLES }}"{% if not kind %} aria-current="page"{% endif %}>Tümü</a>
+    {% for k in kinds %}
+    <a href="{{ paths.ARTICLES }}?kind={{ k }}"{% if k == kind %} aria-current="page"{% endif %}>{{ names.KIND_PLURALS[k] }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if not kind and picks and (picks.top_creator or picks.top_image) %}
+  <section class="featured" aria-label="Bu hafta öne çıkanlar">
+    {% if picks.top_creator %}
+    <div class="featured-item">
+      <p class="featured-label">Haftanın yazarı</p>
+      <p class="featured-name">{{ picks.top_creator.name }}</p>
+      {% if picks.top_creator.bio %}<p class="featured-text">{{ picks.top_creator.bio }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% if picks.top_image %}
+    <a class="featured-item featured-image" href="{{ paths.article(picks.top_image.slug) }}">
+      {% if picks.top_image.cover %}<img src="{{ picks.top_image.cover.url }}" alt="">{% endif %}
+      <span><span class="featured-label">Haftanın resmi</span><span class="featured-name">{{ picks.top_image.title }}</span></span>
+    </a>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% include "_article_list.html" %}
+  {% include "_pager.html" %}
 </div>
 {% endblock %}

@@ -1,0 +1,25 @@
+{#- The audio player: big buttons for use in a car or on a phone. Without JavaScript the browser's
+    own controls show (progressive enhancement); site.js replaces them with this bar and wires the
+    phone's lock screen and the car's media keys (Media Session). -#}
+{% macro player(file, title, artist="", artwork="") -%}
+<div class="player" data-player data-title="{{ title }}" data-artist="{{ artist }}" data-artwork="{{ artwork }}">
+  <audio controls preload="metadata" src="{{ file.url }}" data-click="audio_play"></audio>
+  <div class="player-bar" hidden>
+    <button type="button" class="player-skip" data-act="back" aria-label="15 saniye geri">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" fill="currentColor"/></svg><span>15</span>
+    </button>
+    <button type="button" class="player-play" data-act="play" aria-label="Oynat">
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="player-skip" data-act="forward" aria-label="15 saniye ileri">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z" fill="currentColor"/></svg><span>15</span>
+    </button>
+    <div class="player-track">
+      <input type="range" class="player-seek" data-act="seek" min="0" max="1000" value="0" step="1" aria-label="Konum">
+      <div class="player-time"><span data-current>0:00</span><span data-duration>0:00</span></div>
+    </div>
+    <button type="button" class="player-speed" data-act="speed" aria-label="Oynatma hızı">1x</button>
+  </div>
+</div>
+{%- endmacro %}

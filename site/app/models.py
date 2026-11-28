@@ -59,6 +59,7 @@ class ArticleItem(ApiModel):
     tags: list[Tag] = []
     authors: list[Author] = []
     cover: MediaFile | None = None
+    audio: MediaFile | None = None
     updated_at: datetime | None = None
 
 
@@ -67,7 +68,6 @@ class ArticleDetail(ArticleItem):
     body_html: str = ""
     seo_title: str = ""
     seo_description: str = ""
-    audio: MediaFile | None = None
     documents: list[Attachment] = []
     # A hymn's lyrics, cleaned by the backend like the body.
     lyrics_html: str = ""

@@ -157,6 +157,7 @@ class ArticleItem(OutputModel):
     tags: list[TagOut]
     authors: list[AuthorOut]
     cover: FileOut | None
+    audio: FileOut | None
     created_at: datetime
     updated_at: datetime
 
@@ -165,7 +166,6 @@ class ArticleDetail(ArticleItem):
     body_html: str
     seo_title: str
     seo_description: str
-    audio: FileOut | None
     documents: list[AttachmentOut]
     lyrics_html: str
     external_url: str

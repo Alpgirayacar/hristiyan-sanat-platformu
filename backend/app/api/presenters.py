@@ -74,6 +74,8 @@ class Presenter:
             "tags": [self.tag(t) for t in article.tags],
             "authors": [self.author(a) for a in article.authors],
             "cover": self.file(article.cover),
+            # In lists too, so a hymn can be played straight from the feed.
+            "audio": self.file(article.audio),
             "created_at": article.created_at,
             "updated_at": article.updated_at,
         }
@@ -91,7 +93,6 @@ class Presenter:
             body_html=article.body_html,
             seo_title=article.seo_title,
             seo_description=article.seo_description,
-            audio=self.file(article.audio),
             documents=documents,
             lyrics_html=article.lyrics_html,
             external_url=article.external_url,
