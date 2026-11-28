@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% import "_names.html" as names %}
 {% block title %}{{ names.KIND_PLURALS[kind] if kind else "Eserler" }}{% endblock %}
+{% block body_class %}has-kindbar{% endblock %}
+{% block subnav %}{% include "_chips.html" %}{% endblock %}
 {% block main %}
-<div class="page-wrap">
+<div class="page-wrap page-wide">
   <h1 class="page-title">{{ names.KIND_PLURALS[kind] if kind else "Eserler" }}</h1>
-
-  {% include "_chips.html" %}
 
   {% if not kind and picks and (picks.top_creator or picks.top_image) %}
   <section class="featured" aria-label="Bu hafta öne çıkanlar">

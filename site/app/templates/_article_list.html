@@ -1,30 +1,42 @@
+{#- The feed as a Pinterest-like grid of pins. Each kind shows its own content: a picture for
+    cartoons and artworks, cover + player for hymns, the first stanza for poems, the opening
+    paragraph for texts. preview_html was cleaned by the backend (allow-list) and only cut at
+    paragraph/line breaks, so |safe is as safe as body_html. -#}
 {% import "_names.html" as names %}
 {% from "_player.html" import player %}
+{% set picture_kinds = ("cartoon", "artwork") %}
 {% if articles %}
-<ul class="card-list">
+<ul class="grid">
   {% for a in articles %}
   {% set author = a.authors[0] if a.authors else none %}
-  <li>
-    <article class="card">
-      {% if a.cover %}
-      <a href="{{ paths.article(a.slug) }}" class="card-media" tabindex="-1" aria-hidden="true"><img src="{{ a.cover.url }}" alt="" loading="lazy"></a>
-      {% elif author and author.avatar %}
-      <img class="card-media author-photo" src="{{ author.avatar.url }}" alt="" loading="lazy">
-      {% else %}
-      <div class="card-media author-photo" aria-hidden="true">{{ (author.name if author else a.title)[:1] }}</div>
+  <li class="pin pin-{{ a.kind }}">
+    {% if a.cover and (a.kind in picture_kinds or a.kind == "hymn") %}
+    <a class="pin-image" href="{{ paths.article(a.slug) }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ a.cover.url }}" alt="" loading="lazy"{% if a.cover.width %} width="{{ a.cover.width }}" height="{{ a.cover.height }}"{% endif %}>
+    </a>
+    {% endif %}
+    <div class="pin-body">
+      <span class="kind kind-{{ a.kind }}">{{ names.KIND_NAMES.get(a.kind, "Eser") }}</span>
+      <h2><a href="{{ paths.article(a.slug) }}">{{ a.title }}</a></h2>
+      {% if a.audio %}{{ player(a.audio, a.title, author.name if author else "", a.cover.url if a.cover else "") }}{% endif %}
+      {% if a.kind not in picture_kinds and a.kind != "hymn" %}
+        {% if a.preview_html %}
+        <div class="pin-text{% if a.kind == 'poem' %} pin-verse{% endif %}">{{ a.preview_html | safe }}</div>
+        {% elif a.summary %}
+        <p class="pin-text">{{ a.summary }}</p>
+        {% endif %}
+        <a class="pin-more" href="{{ paths.article(a.slug) }}">Devamını oku →</a>
+      {% elif a.summary %}
+        <p class="pin-caption">{{ a.summary }}</p>
       {% endif %}
-      <div class="card-body">
-        <p class="card-top"><span class="kind kind-{{ a.kind }}">{{ names.KIND_NAMES.get(a.kind, "Eser") }}</span>{% if author %}<span class="card-author">{{ author.name }}</span>{% endif %}</p>
-        <h2><a href="{{ paths.article(a.slug) }}">{{ a.title }}</a></h2>
-        {% if a.summary %}<p class="preview">{{ a.summary }}</p>{% endif %}
-        {% if a.audio %}{{ player(a.audio, a.title, author.name if author else "", a.cover.url if a.cover else "") }}{% endif %}
-        <p class="meta">
-          {% if a.published_at %}<time datetime="{{ a.published_at.isoformat() }}">{{ a.published_at | local_date }}</time>{% endif %}
-          {% if a.category %} · <a href="{{ paths.category(a.category.slug) }}">{{ a.category.name }}</a>{% endif %}
-          {% if a.like_count %} · ♥ {{ a.like_count }}{% endif %}
-        </p>
+      <div class="pin-foot">
+        <span class="pin-author">
+          {% if author and author.avatar %}<img src="{{ author.avatar.url }}" alt="" width="28" height="28">{% else %}<span class="pin-initial" aria-hidden="true">{{ (author.name if author else a.title)[:1] }}</span>{% endif %}
+          <span>{{ author.name if author else "" }}</span>
+        </span>
+        <span class="heart" aria-label="{{ a.like_count }} beğeni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z" fill="currentColor"/></svg>{{ a.like_count }}</span>
       </div>
-    </article>
+    </div>
   </li>
   {% endfor %}
 </ul>

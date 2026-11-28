@@ -21,6 +21,7 @@ from app.api.schemas.site import (
 )
 from app.service.cloudflare import OK, CloudflareHistory, CloudflareReport
 from app.service.registry import ServiceRegistry
+from app.service.text import preview_html
 
 
 class Presenter:
@@ -76,6 +77,8 @@ class Presenter:
             "cover": self.file(article.cover),
             # In lists too, so a hymn can be played straight from the feed.
             "audio": self.file(article.audio),
+            # A poem's first stanza or a text's first paragraph, for the feed's cards.
+            "preview_html": preview_html(article.body_html, article.kind == "poem"),
             "created_at": article.created_at,
             "updated_at": article.updated_at,
         }

@@ -158,6 +158,8 @@ class ArticleItem(OutputModel):
     authors: list[AuthorOut]
     cover: FileOut | None
     audio: FileOut | None
+    # Already-clean HTML: a poem's first stanza or a text's first paragraph ("" if none).
+    preview_html: str
     created_at: datetime
     updated_at: datetime
 

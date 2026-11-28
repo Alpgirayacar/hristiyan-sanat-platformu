@@ -58,3 +58,19 @@ def test_sanitizer_turns_h1_into_h2_and_hardens_links() -> None:
 def test_summarize_cuts_at_a_word() -> None:
     assert summarize("<p>one two three four</p>", 12) == "one two…"
     assert summarize("<p>short</p>", 50) == "short"
+
+
+def test_a_poem_card_shows_its_first_stanza_or_first_four_lines() -> None:
+    from app.service.text import preview_html
+
+    stanza = "<p>bir<br>iki<br>uc<br>dort</p><p>bes<br>alti</p>"
+    assert preview_html(stanza, poem=True) == "<p>bir<br>iki<br>uc<br>dort</p>"
+    one_long_stanza = "<p>" + "<br>".join(f"dize {n}" for n in range(12)) + "</p>"
+    assert preview_html(one_long_stanza, poem=True) == (
+        "<p>dize 0<br>dize 1<br>dize 2<br>dize 3</p>"
+    )
+    assert preview_html("<p>Kisa bir paragraf.</p><p>Ikinci.</p>", poem=False) == (
+        "<p>Kisa bir paragraf.</p>"
+    )
+    assert preview_html("<p>" + "x" * 900 + "</p>", poem=False) == ""
+    assert preview_html("", poem=True) == ""

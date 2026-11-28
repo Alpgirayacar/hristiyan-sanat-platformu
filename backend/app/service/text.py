@@ -103,6 +103,33 @@ def plain_text(html: str) -> str:
     return " ".join(html_lib.unescape(text).split())
 
 
+_FIRST_PARAGRAPH = re.compile(r"<p[^>]*>(.*?)</p>", re.S)
+_BREAK = re.compile(r"<br\s*/?>")
+POEM_PREVIEW_LINES = 4
+POEM_STANZA_MAX_LINES = 8
+PREVIEW_MAX_LENGTH = 600
+
+
+def preview_html(html: str, poem: bool) -> str:
+    """The start of a cleaned body for a card: a poem's first stanza (at least its first four
+    lines), or a text's first paragraph. "" when there is nothing short enough to show.
+
+    The input is already sanitized; the result only cuts it at paragraph and line breaks, so it
+    stays well-formed and safe.
+    """
+    found = _FIRST_PARAGRAPH.search(html or "")
+    if found is None:
+        return ""
+    lines = [line.strip() for line in _BREAK.split(found.group(1)) if line.strip()]
+    if not lines:
+        return ""
+    if poem:
+        keep = lines if len(lines) <= POEM_STANZA_MAX_LINES else lines[:POEM_PREVIEW_LINES]
+        return "<p>" + "<br>".join(keep) + "</p>"
+    paragraph = "<p>" + "<br>".join(lines) + "</p>"
+    return paragraph if len(paragraph) <= PREVIEW_MAX_LENGTH else ""
+
+
 def summarize(html: str, limit: int) -> str:
     """The body's text cut at a word before `limit` characters, with an ellipsis."""
     text = plain_text(html)

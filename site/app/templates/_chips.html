@@ -1,8 +1,11 @@
-{#- The kind chips: the same row on the home page and the works page. -#}
+{#- The kind bar: full width under the header, the same on the home and works pages. Scrolls
+    sideways on narrow screens. -#}
 {% import "_names.html" as names %}
-<nav class="chips" aria-label="Türe göre">
-  <a href="{{ paths.ARTICLES }}"{% if not kind %} aria-current="page"{% endif %}>Tümü</a>
-  {% for k in kinds %}
-  <a href="{{ paths.ARTICLES }}?kind={{ k }}"{% if k == kind %} aria-current="page"{% endif %}>{{ names.KIND_PLURALS[k] }}</a>
-  {% endfor %}
+<nav class="kindbar" aria-label="Türe göre">
+  <div class="chips">
+    <a href="{{ paths.ARTICLES }}"{% if not kind %} aria-current="page"{% endif %}>Tümü</a>
+    {% for k in kinds %}
+    <a href="{{ paths.ARTICLES }}?kind={{ k }}"{% if k == kind %} aria-current="page"{% endif %}>{{ names.KIND_PLURALS[k] }}</a>
+    {% endfor %}
+  </div>
 </nav>

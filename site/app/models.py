@@ -60,6 +60,8 @@ class ArticleItem(ApiModel):
     authors: list[Author] = []
     cover: MediaFile | None = None
     audio: MediaFile | None = None
+    # Clean HTML from the backend: a poem's first stanza or a text's first paragraph.
+    preview_html: str = ""
     updated_at: datetime | None = None
 
 

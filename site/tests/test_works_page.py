@@ -32,3 +32,15 @@ def test_a_work_with_sound_gets_the_player(client: TestClient, api: respx.MockRo
     assert 'data-act="forward"' in text
     # Without JavaScript the browser's own controls still work.
     assert "<audio controls" in text
+
+
+def test_pins_show_each_kinds_content(client: TestClient, api: respx.MockRouter) -> None:
+    poem = article_item(
+        "isik", kind="poem", like_count=5, preview_html="<p>bir<br>iki<br>uc<br>dort</p>"
+    )
+    cartoon = article_item("otopark", kind="cartoon", cover=file_out("image"))
+    api.get(ARTICLES_URL).mock(return_value=httpx.Response(200, json=page([poem, cartoon])))
+    text = client.get("/articles").text
+    assert '<div class="pin-text pin-verse"><p>bir<br>iki<br>uc<br>dort</p></div>' in text
+    assert 'class="pin-image"' in text
+    assert 'aria-label="5 ' in text

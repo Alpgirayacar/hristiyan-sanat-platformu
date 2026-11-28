@@ -1,10 +1,31 @@
-# Hristiyan sanat platformu (geçici ad)
+# CALMIH
 
 Hristiyan içerik üreticilerinin şiir, ilahi, dua, makale, hikâye, karikatür ve görsellerini
 paylaştığı, herkesin okuyup dinleyebildiği bir platform. Hackathon projesi.
 
 - Ürün planı, roller, eser türleri ve veri modeli: [`docs/product-plan.md`](docs/product-plan.md)
-- Güvenlik kuralları: [`docs/security.md`](docs/security.md)
+- Güvenlik kuralları: [`docs/security.md`](docs/security.md), açık konular:
+  [`docs/open-issues.md`](docs/open-issues.md)
+
+## Güncellemeyi başka bir bilgisayara ya da sunucuya çekmek
+
+Repo'daki son hâli alıp çalışan uygulamayı güncellemek için, repo kökünde sırayla:
+
+```bash
+git pull                                  # son değişiklikleri al
+docker compose build                      # kod ve bağımlılıklar değiştiyse imajları yenile
+docker compose run --rm migrate           # veritabanı değişikliklerini (migration) uygula
+docker compose up -d                      # servisleri yeni imajlarla başlat
+docker compose ps                         # hepsi "healthy" olmalı
+```
+
+- **`migrate` adımını atlamayın.** Yeni bir migration geldiyse ve uygulanmadıysa site
+  "Geçici olarak hizmet dışı" sayfası gösterir (backend yeni sütunu bulamaz).
+- **Yerelde deneme verisi** (yalnızca `ENVIRONMENT=local`): `docker compose exec backend python -m
+  scripts.seed_demo`. Tekrar çalıştırmak bir şey çoğaltmaz; eksik görsel ya da sesi tamamlar.
+- **Canlı sunucuda** aynı adımlar `docker-compose.prod.yaml` ile çalışır: her komuta
+  `-f docker-compose.prod.yaml` ekleyin. Ayrıntılar: [`docs/deployment.md`](docs/deployment.md).
+- Görünüm eski kalırsa tarayıcıda Ctrl+F5 (eski CSS önbellekte kalmış olabilir).
 
 Proje [`python-base-big-layered`](docs/architecture.md) şablonundan türetildi. Aşağıdaki bölümler
 şablonun kendi açıklamasıdır.

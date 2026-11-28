@@ -6,23 +6,24 @@ topics, sample works, a few likes and follows. Local only; running it again adds
 The content lives in scripts/demo_data.json (its text is Turkish; Python files stay ASCII). Every
 account uses the @demo.example.com domain: the only addresses the local dev login accepts.
 
-A published hymn needs its audio (database rule), so demo hymns get a silent 90-second MP3 and a
-generated cover. A demo hymn that exists without audio is repaired the same way.
+A published hymn needs its audio (database rule), so demo hymns get a silent 90-second MP3. Hymns,
+cartoons and artworks get an original illustration drawn by scripts/demo_art.py (the "art" key in
+the data). Running again fills in a missing audio or picture; it never duplicates.
 """
 
-import io
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw
 from sqlalchemy import select
 
 from app.container import build_container
 from app.core.clock import Clock
 from app.core.config import load_settings
 from app.models.content import (
+    KIND_ARTWORK,
+    KIND_CARTOON,
     KIND_HYMN,
     WORK_STATUS_PUBLISHED,
     Article,
@@ -36,6 +37,7 @@ from app.models.users import User
 from app.repositories.unit_of_work import UnitOfWork
 from app.service.auth import DEMO_DOMAIN
 from app.service.files.service import FileService
+from scripts.demo_art import picture
 
 DATA = Path(__file__).with_name("demo_data.json")
 
@@ -46,17 +48,7 @@ def demo_mp3(seconds: int = 90) -> bytes:
     return frame * (seconds * 38)
 
 
-def demo_cover(size: int = 800) -> bytes:
-    """A coral-to-purple square (the site's colours) as JPEG."""
-    image = Image.new("RGB", (size, size))
-    draw = ImageDraw.Draw(image)
-    for x in range(size):
-        t = x / (size - 1)
-        colour = (int(255 + (142 - 255) * t), int(90 + (77 - 90) * t), int(95 + (255 - 95) * t))
-        draw.line([(x, 0), (x, size)], fill=colour)
-    out = io.BytesIO()
-    image.save(out, format="JPEG", quality=85)
-    return out.getvalue()
+PICTURE_KINDS = (KIND_HYMN, KIND_CARTOON, KIND_ARTWORK)
 
 
 class DemoSeeder:
@@ -132,6 +124,9 @@ class DemoSeeder:
         owner = users[item["creator"]]
         published = item["status"] == WORK_STATUS_PUBLISHED
         if work is not None:
+            if work.kind in PICTURE_KINDS and work.cover_file_id is None:
+                work.cover_file_id = self._picture(item, owner)
+                self._count("pictures added")
             if work.kind == KIND_HYMN and work.audio_file_id is None:
                 self._give_sound(work, owner)
                 work.status = item["status"]
@@ -152,6 +147,8 @@ class DemoSeeder:
             published_at=self._now if published else None,
             author_links=[ArticleAuthor(author_id=creators[owner.id].id, position=0)],
         )
+        if work.kind in PICTURE_KINDS:
+            work.cover_file_id = self._picture(item, owner)
         if work.kind == KIND_HYMN:
             self._give_sound(work, owner)
         self._session.add(work)
@@ -159,11 +156,15 @@ class DemoSeeder:
         return work
 
     def _give_sound(self, work: Article, owner: User) -> None:
-        """A silent MP3 and a cover, uploaded like any creator's files."""
+        """A silent MP3, uploaded like any creator's file."""
         audio = self._files.upload("audio", demo_mp3(), f"{work.slug}.mp3", owner.email, owner.id)
-        cover = self._files.upload("image", demo_cover(), f"{work.slug}.jpg", owner.email, owner.id)
         work.audio_file_id = audio.id
-        work.cover_file_id = cover.id
+
+    def _picture(self, item: dict[str, Any], owner: User) -> int:
+        """The work's illustration (scripts/demo_art.py), uploaded like any creator's file."""
+        data = picture(str(item.get("art", "")))
+        stored = self._files.upload("image", data, f"{item['slug']}.jpg", owner.email, owner.id)
+        return stored.id
 
     def _like(self, user: User, work: Article) -> None:
         if self._session.get(WorkLike, (user.id, work.id)) is None:
