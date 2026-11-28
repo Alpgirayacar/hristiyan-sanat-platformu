@@ -121,6 +121,8 @@ services:
       SITE_TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       # Let Cloudflare's own Web Analytics beacon through the CSP (spec 0002).
       SITE_CLOUDFLARE_WEB_ANALYTICS_BEACON: ${CLOUDFLARE_WEB_ANALYTICS_BEACON:-false}
+      # Local demo: the site's Google / Apple buttons sign in as a demo account (scripts.seed_demo).
+      SITE_DEV_LOGIN: ${DEV_LOGIN:-false}
       WATCHFILES_FORCE_POLLING: "true"
     volumes:
       - ./site/app:/app/app

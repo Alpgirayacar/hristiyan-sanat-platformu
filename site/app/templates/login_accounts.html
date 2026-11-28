@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ provider }} ile giriş{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<section class="login">
+  <h1>{{ provider }} ile giriş</h1>
+  <p>Yerel mod: gerçek {{ provider }} girişi yerine bir deneme hesabı seçin.</p>
+  {% for account in accounts %}
+  <form method="post" action="{{ paths.LOGIN_ACCOUNTS }}">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <input type="hidden" name="email" value="{{ account.email }}">
+    <button type="submit">{{ account.name }} · {{ account.role }}</button>
+  </form>
+  {% else %}
+  <p>Deneme hesabı yok. Önce şunu çalıştırın: <code>docker compose exec backend python -m scripts.seed_demo</code></p>
+  {% endfor %}
+  <p><a href="{{ paths.LOGIN }}">Geri</a></p>
+</section>
+{% endblock %}

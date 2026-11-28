@@ -14,6 +14,7 @@ PUBLIC_ENDPOINTS = frozenset(
         "auth.google_start",
         "auth.google_callback",
         "auth.dev_login",
+        "auth.dev_accounts",
         "health.healthz",
         "static",
     }

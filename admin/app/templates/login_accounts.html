@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Hesap seçin{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block body %}
+<main id="main" class="login" tabindex="-1">
+  <div class="card login-card">
+    <div class="login-brand brand">
+      <span class="brand-name">{{ app_name }}</span>
+      <span class="brand-sub">Yönetim Paneli</span>
+    </div>
+    <div class="login-body">
+      <div>
+        <h1>{{ "Apple" if provider == "apple" else "Google" }} ile giriş</h1>
+        <p class="muted">Yerel mod: gerçek {{ "Apple" if provider == "apple" else "Google" }} girişi yerine bir deneme hesabı seçin.</p>
+      </div>
+      {% for account in accounts %}
+      <form method="post" action="{{ url_for('auth.dev_login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_path }}">
+        <input type="hidden" name="email" value="{{ account.email }}">
+        <button type="submit" class="btn btn-secondary btn-block">{{ account.name }} · {{ account.role }}</button>
+      </form>
+      {% else %}
+      <p class="flash flash-error" role="status">Deneme hesabı yok. Önce şunu çalıştırın: <code>docker compose exec backend python -m scripts.seed_demo</code></p>
+      {% endfor %}
+      <a class="btn btn-block" href="{{ url_for('auth.login', next=next_path) }}">Geri</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

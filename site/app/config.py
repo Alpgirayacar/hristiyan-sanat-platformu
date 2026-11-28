@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # "automatic setup" puts Cloudflare's beacon script into every page; on: the CSP lets that
     # script and its reports through. Off: the CSP blocks it and Cloudflare counts nothing.
     cloudflare_web_analytics_beacon: bool = False
+    # Local only: the Google / Apple buttons sign in as a demo account, no provider involved.
+    # Refused on an https address (see _dev_login_local_only).
+    dev_login: bool = False
 
     @field_validator("media_origin")
     @classmethod
@@ -44,6 +47,10 @@ class Settings(BaseSettings):
         if len(value.get_secret_value()) < 16:
             raise ValueError("view_salt must be at least 16 characters")
         return value
+
+    def model_post_init(self, context: object, /) -> None:
+        if self.dev_login and self.public_base.startswith("https://"):
+            raise ValueError("SITE_DEV_LOGIN must be off on a public (https) address")
 
     @property
     def api_base(self) -> str:

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Annotated, Any, ClassVar
 
 from fastapi import APIRouter, BackgroundTasks, Form, Query, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.api_client import (
     SEARCH_MAX_LENGTH,
@@ -19,6 +19,7 @@ from app.clicks import ClickFilter
 from app.config import Settings
 from app.csrf import CsrfTokens
 from app.insights import InsightsBuffer
+from app.member_session import MemberCookies, MemberSession
 from app.models import ArticlePage
 from app.paths import Paths
 from app.seo import RobotsTxt, SitemapBuilder
@@ -86,6 +87,7 @@ class SitePages:
         insights: InsightsBuffer,
         hasher: VisitorHasher,
         csrf: CsrfTokens,
+        members: MemberCookies,
         clicks: ClickFilter | None = None,
     ) -> None:
         self._settings = settings
@@ -94,6 +96,7 @@ class SitePages:
         self._insights = insights
         self._hasher = hasher
         self._csrf = csrf
+        self._members = members
         self._clicks = clicks or ClickFilter()
         self._robots = RobotsTxt(settings.public_base)
         self._sitemap = SitemapBuilder(client, settings.public_base)
@@ -120,6 +123,14 @@ class SitePages:
         router.add_api_route(
             Paths.CONTACT, self.contact_submit, methods=["POST"], response_class=HTMLResponse
         )
+        router.add_api_route(
+            Paths.LOGIN, self.login_page, methods=["GET"], response_class=HTMLResponse
+        )
+        router.add_api_route(
+            Paths.LOGIN_ACCOUNTS, self.login_accounts, methods=["GET"], response_class=HTMLResponse
+        )
+        router.add_api_route(Paths.LOGIN_ACCOUNTS, self.login_submit, methods=["POST"])
+        router.add_api_route(Paths.LOGOUT, self.logout, methods=["POST"])
         router.add_api_route(Paths.BEACON, self.beacon, methods=["POST"])
         router.add_api_route(Paths.HEALTH, self.health, methods=["GET"])
         router.add_api_route(Paths.ROBOTS, self.robots, methods=["GET"])
@@ -172,6 +183,84 @@ class SitePages:
         return self._renderer.page(request, "search.html", context)
 
     # --- contact -------------------------------------------------------------------------
+
+    # --- members: sign in (local demo accounts for now) and out -------------------------
+
+    def login_page(self, request: Request) -> HTMLResponse:
+        context = {"dev_login": self._settings.dev_login}
+        response = self._renderer.page(request, "login.html", context)
+        response.headers["cache-control"] = "no-store"
+        return response
+
+    def login_accounts(
+        self, request: Request, provider: Annotated[str, Query(max_length=10)] = "google"
+    ) -> HTMLResponse:
+        if not self._settings.dev_login:
+            return self._renderer.error(request, 404)
+        token = request.cookies.get(CsrfTokens.COOKIE_NAME)
+        if not self._csrf.is_valid(token):
+            token = self._csrf.issue()
+        context = {
+            "accounts": self._client.dev_accounts(),
+            "provider": "Apple" if provider == "apple" else "Google",
+            "csrf_field": CsrfTokens.FIELD_NAME,
+            "csrf_token": token,
+        }
+        response = self._renderer.page(request, "login_accounts.html", context)
+        response.set_cookie(
+            CsrfTokens.COOKIE_NAME,
+            token or "",
+            max_age=CsrfTokens.MAX_AGE_SECONDS,
+            path=Paths.LOGIN_ACCOUNTS,
+            secure=self._settings.secure_cookies,
+            httponly=True,
+            samesite="strict",
+        )
+        response.headers["cache-control"] = "no-store"
+        return response
+
+    def login_submit(
+        self, request: Request, email: FormText = "", csrf_token: FormText = ""
+    ) -> Response:
+        if not self._settings.dev_login:
+            return self._renderer.error(request, 404)
+        if not self._csrf.verify(request.cookies.get(CsrfTokens.COOKIE_NAME), csrf_token):
+            return self._renderer.error(request, 403)
+        pair = self._client.dev_login(email.strip())
+        me = self._client.me(pair.access_token)
+        session = MemberSession(
+            name=me.name or me.email,
+            role=me.role,
+            access_token=pair.access_token,
+            refresh_token=pair.refresh_token,
+        )
+        response = RedirectResponse(Paths.HOME, status_code=303)
+        response.set_cookie(
+            MemberCookies.COOKIE_NAME,
+            self._members.issue(session),
+            max_age=MemberCookies.MAX_AGE_SECONDS,
+            path="/",
+            secure=self._settings.secure_cookies,
+            httponly=True,
+            samesite="lax",
+        )
+        return response
+
+    def logout(self, request: Request, logout_token: FormText = "") -> Response:
+        cookie = request.cookies.get(MemberCookies.COOKIE_NAME)
+        if not self._members.logout_allowed(cookie, logout_token):
+            return self._renderer.error(request, 403)
+        session = self._members.read(cookie)
+        if session is not None:
+            try:
+                self._client.logout(session.refresh_token)
+            except ApiUnavailableError:
+                logger.warning("backend sign-out failed; site cookie cleared anyway")
+        response = RedirectResponse(Paths.HOME, status_code=303)
+        response.delete_cookie(MemberCookies.COOKIE_NAME, path="/")
+        return response
+
+    # --- contact ---------------------------------------------------------------------------
 
     def contact_form(self, request: Request) -> HTMLResponse:
         return self._contact_page(request, state="form")

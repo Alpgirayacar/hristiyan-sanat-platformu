@@ -20,6 +20,7 @@ from app.clicks import ClickFilter
 from app.config import Settings
 from app.csrf import CsrfTokens
 from app.insights import InsightsBuffer, InsightsFlusher
+from app.member_session import MemberCookies
 from app.paths import Paths
 from app.routes import SitePages
 from app.security_headers import SecurityHeaders, SecurityHeadersMiddleware
@@ -36,7 +37,8 @@ class SiteApplication:
         self.settings = settings
         salt = settings.view_salt.get_secret_value().encode()
         self.client = ApiClient(settings.api_base, settings.api_key.get_secret_value())
-        self.renderer = PageRenderer(settings)
+        self.members = MemberCookies(salt)
+        self.renderer = PageRenderer(settings, self.members)
         self.insights = InsightsBuffer(settings.public_host)
         self.flusher = InsightsFlusher(self.insights, self.client)
         self.security = SecurityHeaders(
@@ -52,6 +54,7 @@ class SiteApplication:
             insights=self.insights,
             hasher=VisitorHasher(salt),
             csrf=CsrfTokens(salt),
+            members=self.members,
             clicks=self.clicks,
         )
 

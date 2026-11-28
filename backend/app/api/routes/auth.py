@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.deps import CurrentCaller, Services
 from app.api.schemas.users import (
     AuditEntryOut,
+    DevAccountOut,
     DevSignIn,
     GoogleSignIn,
     MeOut,
@@ -30,7 +31,17 @@ def sign_in_with_google(body: GoogleSignIn, services: Services, _: CurrentCaller
 @router.post("/auth/dev-login", response_model=TokenPairOut)
 def sign_in_as_developer(body: DevSignIn, services: Services, _: CurrentCaller) -> TokenPairOut:
     """Local only (AUTH_DEV_LOGIN=true); 403 everywhere else."""
-    return TokenPairOut.model_validate(services.auth.sign_in_as_developer(body.client))
+    email = str(body.email) if body.email else None
+    return TokenPairOut.model_validate(services.auth.sign_in_as_developer(body.client, email))
+
+
+@router.get("/auth/dev-accounts", response_model=list[DevAccountOut])
+def dev_accounts(services: Services, _: CurrentCaller) -> list[DevAccountOut]:
+    """Local only: the demo accounts the sign-in buttons offer. 403 everywhere else."""
+    return [
+        DevAccountOut(email=user.email, name=user.name, role=user.role)
+        for user in services.auth.dev_accounts()
+    ]
 
 
 @router.post("/auth/refresh", response_model=TokenPairOut)
@@ -44,8 +55,9 @@ def sign_out(body: RefreshIn, services: Services, _: CurrentCaller) -> None:
 
 
 @router.get("/auth/me", response_model=MeOut)
-def me(caller: CurrentCaller) -> MeOut:
-    return MeOut(id=caller.user_id or 0, email=caller.email or "", role=caller.kind)
+def me(caller: CurrentCaller, services: Services) -> MeOut:
+    user = services.users.get(caller.user_id or 0)
+    return MeOut(id=user.id, email=user.email, name=user.name, role=user.role)
 
 
 @router.get("/users", response_model=list[UserOut], tags=["users"])

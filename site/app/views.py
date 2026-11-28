@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from app.config import Settings
+from app.member_session import MemberCookies
 from app.paths import Paths
 
 APP_DIR = Path(__file__).parent
@@ -30,8 +31,9 @@ class PageRenderer:
     }
     CLIENT_ERROR_TEMPLATE = "errors/4xx.html"
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, members: MemberCookies) -> None:
         self._public_base = settings.public_base
+        self._members = members
         self.templates = Jinja2Templates(directory=TEMPLATES_DIR)
         env = self.templates.env
         env.globals["paths"] = Paths
@@ -48,7 +50,15 @@ class PageRenderer:
         status: int = 200,
         headers: Mapping[str, str] | None = None,
     ) -> HTMLResponse:
-        data = {"canonical": self.canonical(request.url.path), **(context or {})}
+        cookie = request.cookies.get(MemberCookies.COOKIE_NAME)
+        member = self._members.read(cookie)
+        data = {
+            "canonical": self.canonical(request.url.path),
+            # The header shows who is signed in and a logout form bound to this session.
+            "member": member,
+            "logout_token": self._members.logout_token(cookie) if member and cookie else "",
+            **(context or {}),
+        }
         return self.templates.TemplateResponse(
             request, name, data, status_code=status, headers=dict(headers or {})
         )

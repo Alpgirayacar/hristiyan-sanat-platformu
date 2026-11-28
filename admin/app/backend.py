@@ -66,6 +66,13 @@ class Me:
 
 
 @dataclass(frozen=True)
+class DevAccount:
+    email: str
+    name: str
+    role: str
+
+
+@dataclass(frozen=True)
 class Page:
     items: list[Json]
     total: int
@@ -220,11 +227,20 @@ class AuthApi(ResourceApi):
         )
         return _pair(data)
 
-    def dev_login(self) -> TokenPair:
-        data = self._client.json(
-            "POST", "/auth/dev-login", json={"client": CLIENT_NAME}, signed=False
-        )
+    def dev_login(self, email: str | None = None) -> TokenPair:
+        body: dict[str, str] = {"client": CLIENT_NAME}
+        if email:
+            body["email"] = email
+        data = self._client.json("POST", "/auth/dev-login", json=body, signed=False)
         return _pair(data)
+
+    def dev_accounts(self) -> list[DevAccount]:
+        """Local only: the demo accounts the sign-in buttons offer."""
+        data = self._client.json("GET", "/auth/dev-accounts", signed=False)
+        return [
+            DevAccount(email=str(item["email"]), name=str(item["name"]), role=str(item["role"]))
+            for item in data
+        ]
 
     def logout(self, refresh_token: str) -> None:
         self._client.json(

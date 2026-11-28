@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Giriş yap{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<section class="login">
+  <h1>Giriş yap</h1>
+  <p>Her şey herkese açık. Giriş yaparsan beğenebilir, kaydedebilir, üreticileri takip edebilir ve yorum yazabilirsin.</p>
+  {% if dev_login %}
+  <p><a class="button" href="{{ paths.LOGIN_ACCOUNTS }}?provider=google">Google ile giriş yap</a></p>
+  <p><a class="button" href="{{ paths.LOGIN_ACCOUNTS }}?provider=apple">Apple ile giriş yap</a></p>
+  <p><small>Yerel mod: butonlar deneme hesaplarından birini seçtirir.</small></p>
+  {% else %}
+  <p><button type="button" disabled>Google ile giriş yap (yakında)</button></p>
+  <p><button type="button" disabled>Apple ile giriş yap (yakında)</button></p>
+  {% endif %}
+</section>
+{% endblock %}

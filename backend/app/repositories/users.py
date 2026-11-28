@@ -12,6 +12,11 @@ class AdminUserRepository(SqlRepository[User]):
     def by_email(self, email: str) -> User | None:
         return self.get_by(email=email.strip().lower())
 
+    def with_email_suffix(self, suffix: str) -> list[User]:
+        pattern = "%" + suffix.replace("%", r"\%").replace("_", r"\_")
+        query = select(User).where(User.email.like(pattern, escape="\\"))
+        return list(self.session.scalars(query.order_by(User.email)))
+
     def list_all(self) -> list[User]:
         return list(self.session.scalars(select(User).order_by(User.email)))
 

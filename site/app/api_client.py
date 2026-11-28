@@ -12,7 +12,17 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from app.models import AnalyticsEvent, ArticleDetail, ArticlePage, Category, Redirect, Tag
+from app.models import (
+    AnalyticsEvent,
+    ArticleDetail,
+    ArticlePage,
+    Category,
+    DevAccount,
+    Me,
+    Redirect,
+    Tag,
+    TokenPair,
+)
 
 logger = logging.getLogger("site.api")
 
@@ -49,6 +59,10 @@ class ApiClient:
     REDIRECT_RESOLVE = f"{V1}/redirects/resolve"
     CONTACT_MESSAGES = f"{V1}/contact-messages"
     ANALYTICS_EVENTS = f"{V1}/analytics/events"
+    DEV_ACCOUNTS = f"{V1}/auth/dev-accounts"
+    DEV_LOGIN = f"{V1}/auth/dev-login"
+    ME = f"{V1}/auth/me"
+    LOGOUT = f"{V1}/auth/logout"
     MAX_LIMIT = 100
 
     def __init__(
@@ -140,6 +154,25 @@ class ApiClient:
         if 400 <= response.status_code < 500:
             raise ContactRejectedError(response.status_code, self._code(response))
         self._check(response)
+
+    # --- members (local dev login for now; Google and Apple come later) --------------------
+
+    def dev_accounts(self) -> list[DevAccount]:
+        data = self._get(self.DEV_ACCOUNTS)
+        return [self._parse(DevAccount, item) for item in data]
+
+    def dev_login(self, email: str) -> TokenPair:
+        response = self._send("POST", self.DEV_LOGIN, json={"client": "site", "email": email})
+        self._check(response)
+        return self._parse(TokenPair, self._json(response))
+
+    def me(self, access_token: str) -> Me:
+        response = self._send("GET", self.ME, headers={"Authorization": f"Bearer {access_token}"})
+        self._check(response)
+        return self._parse(Me, self._json(response))
+
+    def logout(self, refresh_token: str) -> None:
+        self._post(self.LOGOUT, {"refresh_token": refresh_token})
 
     def send_events(self, events: list[AnalyticsEvent]) -> None:
         self._post(self.ANALYTICS_EVENTS, {"events": [e.model_dump(mode="json") for e in events]})

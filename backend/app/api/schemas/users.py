@@ -5,8 +5,8 @@ from pydantic import EmailStr, Field
 
 from app.api.schemas.common import InputModel, OutputModel
 
-Role = Literal["superadmin", "admin", "editor"]
-Client = Literal["panel", "mobile"]
+Role = Literal["superadmin", "admin", "editor", "creator", "member"]
+Client = Literal["panel", "mobile", "site"]
 
 
 class GoogleSignIn(InputModel):
@@ -16,6 +16,14 @@ class GoogleSignIn(InputModel):
 
 class DevSignIn(InputModel):
     client: Client = "panel"
+    # A demo account to sign in as (local only); empty = the developer superadmin.
+    email: EmailStr | None = None
+
+
+class DevAccountOut(OutputModel):
+    email: str
+    name: str
+    role: str
 
 
 class RefreshIn(InputModel):
@@ -32,6 +40,7 @@ class TokenPairOut(OutputModel):
 class MeOut(OutputModel):
     id: int
     email: str
+    name: str
     role: str
 
 

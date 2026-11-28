@@ -16,6 +16,9 @@ class Paths:
     HEALTH = "/healthz"
     ROBOTS = "/robots.txt"
     SITEMAP = "/sitemap.xml"
+    LOGIN = "/login"
+    LOGIN_ACCOUNTS = "/login/accounts"
+    LOGOUT = "/logout"
     STATIC = "/static"
 
     @staticmethod

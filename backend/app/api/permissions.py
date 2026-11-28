@@ -6,7 +6,7 @@ An endpoint missing from the table is SUPERADMIN only (closed by default), and a
 it is added here.
 """
 
-from app.service.auth import ADMIN, ANONYMOUS, EDITOR, SITE, SUPERADMIN
+from app.service.auth import ADMIN, ANONYMOUS, EDITOR, MEMBER, SITE, SUPERADMIN
 
 PUBLIC = ANONYMOUS
 V1 = "/api/v1"
@@ -16,9 +16,12 @@ RULES: dict[tuple[str, str], str] = {
     # Signing in: anyone may try (rate limited); the credential decides.
     ("POST", "/auth/google"): PUBLIC,
     ("POST", "/auth/dev-login"): PUBLIC,
+    # Local only: the service answers 403 unless AUTH_DEV_LOGIN is on.
+    ("GET", "/auth/dev-accounts"): PUBLIC,
     ("POST", "/auth/refresh"): PUBLIC,
     ("POST", "/auth/logout"): PUBLIC,
-    ("GET", "/auth/me"): EDITOR,
+    # Every signed-in person: members (site, app), creators and staff (panel).
+    ("GET", "/auth/me"): MEMBER,
     # What the public site reads (published content only, enforced by the service) and writes.
     ("GET", "/articles"): SITE,
     ("GET", "/articles/{slug}"): SITE,

@@ -15,12 +15,18 @@
         <p class="muted">Bu panel yalnızca yetkili kullanıcılar içindir.</p>
       </div>
       {{ error_box(error) }}
-      {% if google_enabled %}
+      {% if dev_login %}
+      {# Local: both buttons sign in as a demo account, no provider involved. #}
+      <a class="btn btn-primary btn-block" href="{{ url_for('auth.dev_accounts', provider='google', next=next_path) }}">Google ile giriş yap</a>
+      <a class="btn btn-primary btn-block" href="{{ url_for('auth.dev_accounts', provider='apple', next=next_path) }}">Apple ile giriş yap</a>
+      <p class="muted">Yerel mod: butonlar deneme hesaplarından birini seçtirir.</p>
+      {% elif google_enabled %}
       <form method="post" action="{{ url_for('auth.google_start') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ next_path }}">
         <button type="submit" class="btn btn-primary btn-block">Google ile giriş yap</button>
       </form>
+      <button type="button" class="btn btn-secondary btn-block" disabled>Apple ile giriş yap (yakında)</button>
       {% else %}
       <p class="flash flash-error" role="status">Google ile giriş yapılandırılmamış.</p>
       {% endif %}

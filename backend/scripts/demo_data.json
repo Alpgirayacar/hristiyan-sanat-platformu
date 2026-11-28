@@ -1,0 +1,50 @@
+{
+  "users": [
+    {"email": "admin1@demo.example.com", "name": "Admin 1", "role": "superadmin"},
+    {"email": "admin2@demo.example.com", "name": "Admin 2", "role": "admin"},
+    {"email": "admin3@demo.example.com", "name": "Admin 3", "role": "admin"},
+    {"email": "admin4@demo.example.com", "name": "Admin 4 (Moderatör)", "role": "editor"},
+    {"email": "yazar@demo.example.com", "name": "Deneme Yazar", "role": "creator"},
+    {"email": "sair@demo.example.com", "name": "Deneme Şair", "role": "creator"},
+    {"email": "muzisyen@demo.example.com", "name": "Deneme Müzisyen", "role": "creator"},
+    {"email": "cizer@demo.example.com", "name": "Deneme Çizer", "role": "creator"},
+    {"email": "hikaye@demo.example.com", "name": "Deneme Hikâyeci", "role": "creator"},
+    {"email": "uye1@demo.example.com", "name": "Deneme Üye 1", "role": "member"},
+    {"email": "uye2@demo.example.com", "name": "Deneme Üye 2", "role": "member"}
+  ],
+  "creators": [
+    {"email": "yazar@demo.example.com", "slug": "deneme-yazar", "headline": "Yazar", "bio": "İman ve gündelik hayat üzerine yazıyorum.", "fields": ["writer"], "trusted": false},
+    {"email": "sair@demo.example.com", "slug": "deneme-sair", "headline": "Şair", "bio": "Umut ve şükür üzerine şiirler.", "fields": ["poet"], "trusted": false},
+    {"email": "muzisyen@demo.example.com", "slug": "deneme-muzisyen", "headline": "Müzisyen", "bio": "İlahiler besteliyor, hikâyelerini şarkıyla anlatıyorum.", "fields": ["musician"], "trusted": true},
+    {"email": "cizer@demo.example.com", "slug": "deneme-cizer", "headline": "Çizer · Karikatürist", "bio": "Kilise hayatından gülümseten kareler.", "fields": ["illustrator"], "trusted": false},
+    {"email": "hikaye@demo.example.com", "slug": "deneme-hikayeci", "headline": "Hikâye yazarı", "bio": "Kısa hikâyeler ve tanıklıklar.", "fields": ["storyteller", "witness"], "trusted": false}
+  ],
+  "topics": [
+    {"slug": "noel", "name": "Noel"},
+    {"slug": "paskalya", "name": "Paskalya"},
+    {"slug": "umut", "name": "Umut"},
+    {"slug": "iman", "name": "İman"},
+    {"slug": "sukur", "name": "Şükür"}
+  ],
+  "works": [
+    {"slug": "sabah-duasi", "creator": "yazar@demo.example.com", "kind": "prayer", "topic": "sukur", "status": "published", "title": "Sabah Duası", "summary": "Güne şükürle başlamak için kısa bir dua.", "body_html": "<p>Rab, bu yeni günü bana verdiğin için sana şükrediyorum.</p><p>Adımlarımı sen yönlendir, sözlerimi sen kutsa. Amin.</p>"},
+    {"slug": "sessizlikte-iman", "creator": "yazar@demo.example.com", "kind": "article", "topic": "iman", "status": "pending", "title": "Sessizlikte İman", "summary": "Gürültülü bir dünyada Tanrı'yı dinlemek üzerine.", "body_html": "<p>Gün boyu sesler, bildirimler ve telaşlar arasında yaşıyoruz.</p><p>İman, bazen yalnızca durup dinlemeyi öğrenmektir.</p>"},
+    {"slug": "isik-dogdu", "creator": "sair@demo.example.com", "kind": "poem", "topic": "noel", "status": "published", "title": "Işık Doğdu", "summary": "Noel gecesi üzerine bir şiir.", "body_html": "<p>Gece en karanlık yerindeydi,<br>bir ahırda ışık doğdu.<br>Çobanlar koştu, yıldız durdu,<br>sessizlik bir ilahiye döndü.</p>"},
+    {"slug": "bos-mezar", "creator": "sair@demo.example.com", "kind": "poem", "topic": "paskalya", "status": "pending", "title": "Boş Mezar", "summary": "Paskalya sabahı üzerine.", "body_html": "<p>Taş yuvarlanmış, sabah erken,<br>kadınlar ağlıyor bahçede.<br>Bir ses: Neden diriyi<br>ölüler arasında arıyorsunuz?</p>"},
+    {"slug": "yol-arkadasi", "creator": "muzisyen@demo.example.com", "kind": "hymn", "topic": null, "status": "published", "title": "Yol Arkadaşı", "summary": "Zor bir yılda yazılmış bir ilahi ve hikâyesi.", "body_html": "<p>Bu ilahiyi, şehir değiştirdiğim ve kimseyi tanımadığım bir yılda yazdım.</p>", "lyrics_html": "<p>Yürürken yalnız sandım kendimi,<br>sen yanımdaydın, tuttun elimi.</p>"},
+    {"slug": "noel-sabahi", "creator": "muzisyen@demo.example.com", "kind": "hymn", "topic": "noel", "status": "published", "title": "Noel Sabahı", "summary": "Kısa bir Noel ilahisi.", "body_html": "<p>Çocuk korosu için yazdığım kısa bir ilahi.</p>", "lyrics_html": "<p>Uyan, uyan, sabah oldu,<br>dünyaya bir Kurtarıcı doğdu.</p>"},
+    {"slug": "pazar-sabahi-otopark", "creator": "cizer@demo.example.com", "kind": "cartoon", "topic": null, "status": "published", "title": "Pazar Sabahı Otopark", "summary": "Kilise otoparkında yer bulma mücadelesi.", "body_html": "<p>Görsel panelden eklenecek.</p>"},
+    {"slug": "koro-provasi", "creator": "cizer@demo.example.com", "kind": "cartoon", "topic": null, "status": "pending", "title": "Koro Provası", "summary": "Herkesin farklı tondan başladığı o an.", "body_html": "<p>Görsel panelden eklenecek.</p>"},
+    {"slug": "kayip-koyun", "creator": "hikaye@demo.example.com", "kind": "story", "topic": "umut", "status": "published", "title": "Kayıp Koyun", "summary": "Bir köyde, kaybolan bir kuzunun hikâyesi.", "body_html": "<p>Yaşlı çoban, sürüsünü saydığında birinin eksik olduğunu fark etti.</p><p>Akşam çökmüştü ama o yine de dağa çıktı.</p>"},
+    {"slug": "hastane-koridoru", "creator": "hikaye@demo.example.com", "kind": "testimony", "topic": "umut", "status": "pending", "title": "Hastane Koridoru", "summary": "Bir gecede değişen bakış açısı üzerine bir tanıklık.", "body_html": "<p>Annemin ameliyatı sürerken koridorda tek başıma oturuyordum.</p>"}
+  ],
+  "likes": [
+    {"email": "uye1@demo.example.com", "work": "isik-dogdu"},
+    {"email": "uye1@demo.example.com", "work": "yol-arkadasi"},
+    {"email": "uye1@demo.example.com", "work": "kayip-koyun"}
+  ],
+  "follows": [
+    {"email": "uye1@demo.example.com", "creator": "deneme-sair"},
+    {"email": "uye1@demo.example.com", "creator": "deneme-muzisyen"}
+  ]
+}

@@ -53,7 +53,9 @@ SUPERADMIN = ROLE_SUPERADMIN
 ALGORITHM = "HS256"
 LEEWAY_SECONDS = 10
 DEV_EMAIL = "dev@localhost"
-CLIENTS = frozenset({"panel", "mobile"})
+# Only these accounts can be signed into without a provider, and only locally.
+DEMO_DOMAIN = "@demo.example.com"
+CLIENTS = frozenset({"panel", "mobile", "site"})
 # Higher number = more rights; every role may do what the roles below it may.
 RANK = {
     ANONYMOUS: 0,
@@ -216,16 +218,35 @@ class AuthService:
             user.name = identity.name[:200]
         return self._open_session(user, client)
 
-    def sign_in_as_developer(self, client: str) -> TokenPair:
-        """Local only (AUTH_DEV_LOGIN, refused in production by Settings)."""
+    def sign_in_as_developer(self, client: str, email: str | None = None) -> TokenPair:
+        """Local only (AUTH_DEV_LOGIN, refused in production by Settings).
+
+        With `email`: one of the demo accounts (scripts.seed_demo). Never any other address,
+        so even a local dev login cannot become a real person's account.
+        """
         if not self._dev_login:
             raise PermissionDeniedError("dev_login_off")
+        if email is not None:
+            demo = self._uow.users.by_email(email)
+            if demo is None or not demo.is_active or not demo.email.endswith(DEMO_DOMAIN):
+                raise PermissionDeniedError("user_not_allowed")
+            return self._open_session(demo, client)
         user = self._uow.users.by_email(DEV_EMAIL)
         if user is None:
             user = self._uow.users.add(
                 User(email=DEV_EMAIL, name="Developer", role=ROLE_SUPERADMIN)
             )
         return self._open_session(user, client)
+
+    def dev_accounts(self) -> list[User]:
+        """The active demo accounts, highest role first (local only)."""
+        if not self._dev_login:
+            raise PermissionDeniedError("dev_login_off")
+        accounts = self._uow.users.with_email_suffix(DEMO_DOMAIN)
+        return sorted(
+            (user for user in accounts if user.is_active),
+            key=lambda user: (-RANK[user.role], user.email),
+        )
 
     def refresh(self, refresh_token: str) -> TokenPair:
         now = self._clock.now()

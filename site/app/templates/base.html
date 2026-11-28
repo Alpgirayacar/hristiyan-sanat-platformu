@@ -24,6 +24,17 @@
       </ul>
       {% endblock %}
     </nav>
+    <div class="member">
+      {% if member %}
+      <span>{{ member.name }}</span>
+      <form method="post" action="{{ paths.LOGOUT }}">
+        <input type="hidden" name="logout_token" value="{{ logout_token }}">
+        <button type="submit">Çıkış</button>
+      </form>
+      {% else %}
+      <a href="{{ paths.LOGIN }}" data-click="nav">Giriş yap</a>
+      {% endif %}
+    </div>
   </header>
   <main>
     {% block main %}{% endblock %}

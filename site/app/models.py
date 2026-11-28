@@ -90,3 +90,22 @@ class AnalyticsEvent(ApiModel):
     source: str
     count: int
     visits: int
+
+
+class DevAccount(ApiModel):
+    """A demo account the local sign-in buttons offer."""
+
+    email: str
+    name: str
+    role: str
+
+
+class TokenPair(ApiModel):
+    access_token: str
+    refresh_token: str
+
+
+class Me(ApiModel):
+    email: str
+    name: str
+    role: str

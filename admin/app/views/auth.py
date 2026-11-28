@@ -1,4 +1,9 @@
-"""Signing in (Google only, plus the local developer sign-in) and out."""
+"""Signing in and out.
+
+Live: Google (Apple comes later). Local (dev login): the Google and Apple buttons both open a
+list of demo accounts and sign in as the one picked, without any provider. Only staff roles
+(editor and up) may use the panel; anyone else is signed out again at once.
+"""
 
 from flask import Blueprint, current_app, redirect, render_template, request, url_for
 from werkzeug.wrappers import Response
@@ -7,7 +12,7 @@ from app.backend import ApiError
 from app.config import Settings
 from app.google_oauth import GoogleOAuthClient, GoogleSignInError
 from app.security import safe_next_path
-from app.session_store import TokenPair
+from app.session_store import RANK, TokenPair
 from app.views.common import backend, tokens
 
 blueprint = Blueprint("auth", __name__)
@@ -40,7 +45,17 @@ def _complete(pair: TokenPair, next_path: str) -> Response:
     store = tokens()
     store.clear()  # a fresh session: nothing from before the sign-in survives
     store.save(pair)
-    me = backend().auth.me()
+    api = backend()
+    me = api.auth.me()
+    if me.role not in RANK:
+        # A member or creator: not (yet) a panel user. End the backend session right away.
+        try:
+            api.auth.logout(pair.refresh_token)
+        except ApiError:
+            current_app.logger.warning("backend sign-out failed after a refused panel sign-in")
+        store.clear()
+        page, status = _login_page("panel_not_allowed", 403)
+        return Response(page, status=status, mimetype="text/html")
     store.remember_user(me.email, me.role)
     return redirect(safe_next_path(next_path))
 
@@ -84,12 +99,31 @@ def google_callback() -> tuple[str, int] | Response:
     return _complete(pair, next_path)
 
 
+@blueprint.get("/login/dev")
+def dev_accounts() -> tuple[str, int] | Response:
+    """Local only: what the Google / Apple buttons open. Staff accounts only (panel roles)."""
+    if not _settings().dev_login:
+        return _login_page("dev_login_off", 403)
+    try:
+        accounts = [a for a in backend().auth.dev_accounts() if a.role in RANK]
+    except ApiError as exc:
+        return _login_page(exc.code, 400)
+    page = render_template(
+        "login_accounts.html",
+        accounts=accounts,
+        provider="apple" if request.args.get("provider") == "apple" else "google",
+        next_path=safe_next_path(request.args.get("next")),
+    )
+    return page, 200
+
+
 @blueprint.post("/login/dev")
 def dev_login() -> tuple[str, int] | Response:
     if not _settings().dev_login:
         return _login_page("dev_login_off", 403)
+    email = request.form.get("email", "").strip() or None
     try:
-        pair = backend().auth.dev_login()
+        pair = backend().auth.dev_login(email)
     except ApiError as exc:
         return _login_page(exc.code, 400)
     return _complete(pair, request.form.get("next", ""))
