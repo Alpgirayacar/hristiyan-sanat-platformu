@@ -15,7 +15,7 @@ from werkzeug.wrappers import Response as WerkzeugResponse
 from app.backend import ApiError, BackendClient, SessionExpiredError
 from app.config import MIB, Settings, check_safe, load_settings
 from app.google_oauth import GoogleOAuthClient
-from app.security import LoginGuard, SecurityHeaders, safe_next_path
+from app.security import LoginGuard, SecurityHeaders, StaffGuard, safe_next_path
 from app.session_store import TokenStore
 from app.views import (
     articles,
@@ -66,6 +66,8 @@ class PanelApp:
         # The sign-in guard runs before CSRF: a visitor without a session is sent to the
         # sign-in page instead of getting a CSRF error for a form they never loaded.
         app.before_request(LoginGuard(self.tokens))
+        # Creators see only their own pages; every staff page answers 403 for them.
+        app.before_request(StaffGuard(self.tokens))
         self.csrf.init_app(app)
         for blueprint in (
             health.blueprint,

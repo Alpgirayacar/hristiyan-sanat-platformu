@@ -10,8 +10,11 @@ Rules:
   work is published at once; anyone else's waits in the moderation queue.
   A moderator approves (published) or rejects with a note (rejected). A rejected work is edited and
   submitted again. Every decision leaves a notification for the owner.
+  A work links only files its creator uploaded, or keeps the file it already has (spec 0007):
+  another creator's file is "not found", like a file that does not exist.
 """
 
+import uuid
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -55,6 +58,8 @@ EDITABLE = frozenset(
     }
 )
 IMAGE_KINDS = frozenset({KIND_CARTOON, KIND_ARTWORK})
+# The work's one-file fields a creator may set (stored file ids).
+FILE_FIELDS = ("cover_file_id", "audio_file_id")
 
 
 @dataclass(frozen=True)
@@ -179,6 +184,7 @@ class WorkService:
 
     def create(self, caller: Caller, data: WorkInput) -> Article:
         self._check_kind(caller, data.kind)
+        self._check_files(caller, vars(data), None)
         author = self.profile(caller)
         return self._articles.create(
             ArticleInput(
@@ -203,6 +209,7 @@ class WorkService:
             raise RuleViolationError("field_not_editable", ", ".join(sorted(unknown)))
         if changes.get("kind") is not None:
             self._check_kind(caller, changes["kind"])
+        self._check_files(caller, changes, work)
         return self._articles.update(work.slug, changes)
 
     def delete(self, caller: Caller, slug: str) -> None:
@@ -273,6 +280,24 @@ class WorkService:
         if caller.user_id is None:
             raise RuleViolationError("person_required")
         return caller.user_id
+
+    def _check_files(self, caller: Caller, values: dict[str, Any], work: Article | None) -> None:
+        """Each file sent must be the caller's own upload, or the file the work already has
+        (a staff member may have set it). Anything else is "not found": no probing of ids."""
+        user_id = self._person(caller)
+        for name in FILE_FIELDS:
+            wanted = values.get(name)
+            if wanted is None:
+                continue
+            public_id = wanted if isinstance(wanted, uuid.UUID) else uuid.UUID(str(wanted))
+            found = self._uow.files.by_public_id(public_id)
+            if found is None:
+                continue  # the article service answers file_not_found
+            if found.uploaded_by_user_id == user_id:
+                continue
+            if work is not None and getattr(work, name) == found.id:
+                continue
+            raise NotFoundError("file", public_id)
 
     def _check_kind(self, caller: Caller, kind: str) -> None:
         if kind not in WORK_KINDS:
