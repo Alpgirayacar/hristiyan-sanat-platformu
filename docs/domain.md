@@ -40,6 +40,9 @@ BR-n numarasıyla yazar. Her kural en az bir testle korunur.
 - **BR-8:** Dosyanın türü içeriğinden belirlenir. Bir alan yalnızca kendi türünde dosya kabul eder
   (kapak → görsel, ses → MP3, belge → PDF/DOCX). Bağlı bir dosya silinemez (409 `file_in_use`).
   Değiştirilen ya da sahibi silinen dosya depodan da silinir.
+  Her dosya onu yükleyen kullanıcıyı bilir (`uploaded_by_user_id`). Üretici kendi eserine
+  (`/me/works`) yalnızca kendi yüklediği dosyayı ya da eserin zaten kullandığı dosyayı bağlayabilir;
+  başkasının dosyası 404 `file_not_found` alır (spec 0007). Editör ve üstü her dosyayı bağlayabilir.
 - **BR-9:** En az bir etkin superadmin her zaman kalır. Kimse kendi rolünü değiştiremez, kendini
   durduramaz ya da silemez. Rol değişince ve kullanıcı durdurulunca oturumları kapanır.
 - **BR-10:** Aynı e-posta adresinden 24 saatte en fazla 5 iletişim mesajı kabul edilir.

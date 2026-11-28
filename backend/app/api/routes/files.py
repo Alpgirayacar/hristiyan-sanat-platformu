@@ -27,7 +27,12 @@ async def upload_file(
 ) -> FileOut | None:
     data = await read_limited(file, services.files.max_bytes(kind))
     stored = await run_in_threadpool(
-        services.files.upload, kind, data, file.filename or "", caller.email or ""
+        services.files.upload,
+        kind,
+        data,
+        file.filename or "",
+        caller.email or "",
+        caller.user_id,
     )
     return Presenter(services).file(stored)
 

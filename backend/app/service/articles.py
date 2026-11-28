@@ -239,6 +239,9 @@ class ArticleService:
             self._files.release(file_id)
         self._uow.commit()
         self._files.flush_deletions()
+        # The cover / audio relationships were loaded before the ids changed: reload them, so the
+        # answer shows the file the work now links, not the one it replaced.
+        self._uow.session.refresh(article)
         return article
 
     def _set_status(self, article: Article, status: str) -> None:

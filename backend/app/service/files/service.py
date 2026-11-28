@@ -78,7 +78,14 @@ class FileService:
 
     # --- writing -------------------------------------------------------------
 
-    def upload(self, kind: str, data: bytes, original_name: str, uploaded_by: str) -> StoredFile:
+    def upload(
+        self,
+        kind: str,
+        data: bytes,
+        original_name: str,
+        uploaded_by: str,
+        uploaded_by_user_id: int | None = None,
+    ) -> StoredFile:
         storage = self._require_storage()
         checked = self._validators.for_kind(kind).validate(data)
         now = self._clock.now()
@@ -100,6 +107,7 @@ class FileService:
             height=checked.height,
             duration_seconds=checked.duration_seconds,
             uploaded_by=uploaded_by,
+            uploaded_by_user_id=uploaded_by_user_id,
         )
         try:
             self._uow.files.add(row)
