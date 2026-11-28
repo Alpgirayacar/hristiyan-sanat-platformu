@@ -10,7 +10,7 @@ Rules:
   work is published at once; anyone else's waits in the moderation queue.
   A moderator approves (published) or rejects with a note (rejected). A rejected work is edited and
   submitted again. Every decision leaves a notification for the owner.
-  A work links only files its creator uploaded, or keeps the file it already has (spec 0006):
+  A work links only files its creator uploaded, or keeps the file it already has (spec 0007):
   another creator's file is "not found", like a file that does not exist.
 """
 

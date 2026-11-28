@@ -1,4 +1,4 @@
-# Spec 0006 — File ownership for creators' works (mini)
+# Spec 0007 — File ownership for creators' works (mini)
 <!-- Written in English at the project owner's request (they do not read Turkish). -->
 
 - Status: In progress

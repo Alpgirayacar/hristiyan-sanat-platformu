@@ -1,4 +1,4 @@
-"""Spec 0006: a creator links only their own uploads to their works (or keeps the current file)."""
+"""Spec 0007: a creator links only their own uploads to their works (or keeps the current file)."""
 
 from collections.abc import Callable
 
