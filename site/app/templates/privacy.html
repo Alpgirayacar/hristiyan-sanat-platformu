@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{#- KVKK aydınlatma metni. Kaynak: "KVKK Aydınlatma Metni (Taslak)" dokümanı. Köşeli parantezli yerler
+    yayından önce doldurulur; metin bir avukat tarafından gözden geçirilmeden canlıya alınmaz. -#}
+{% block title %}KVKK Aydınlatma Metni{% endblock %}
+{% block description %}Kişisel verilerinizin nasıl işlendiğine ilişkin 6698 sayılı KVKK kapsamında aydınlatma metni.{% endblock %}
+{% block main %}
+<article class="privacy">
+  <h1>KVKK Aydınlatma Metni</h1>
+  <p>Bu metin, platformu kullanan herkesin kişisel verilerinin nasıl işlendiğini 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca açıklar.</p>
+
+  <h2>Veri sorumlusu</h2>
+  <p>Kişisel verileriniz, veri sorumlusu sıfatıyla <strong>[Veri sorumlusunun adı / unvanı]</strong> ([adres], [e-posta]) tarafından işlenir.</p>
+  <p>Bu metin şu kişileri kapsar:</p>
+  <ul>
+    <li><strong>Ziyaretçiler:</strong> siteyi giriş yapmadan gezenler.</li>
+    <li><strong>Üyeler:</strong> sitede Google veya Apple ile giriş yapanlar.</li>
+    <li><strong>Üreticiler:</strong> yönetim paneline giriş yapıp eser yükleyenler.</li>
+    <li><strong>Yöneticiler:</strong> paneli moderasyon ve yönetim için kullananlar.</li>
+    <li><strong>İletişim formunu dolduranlar.</strong></li>
+  </ul>
+
+  <h2>İşlenen kişisel veriler</h2>
+  <p>Yalnızca aşağıdaki veriler işlenir. Şifre tutulmaz: giriş Google veya Apple üzerinden yapılır. IP adresi veritabanına kaydedilmez.</p>
+  <table>
+    <thead><tr><th>Veri kategorisi</th><th>Örnekler</th><th>Kimden</th></tr></thead>
+    <tbody>
+      <tr><td>Kimlik ve iletişim</td><td>Ad, e-posta adresi, Google/Apple hesap kimliği</td><td>Üye, üretici, yönetici</td></tr>
+      <tr><td>Hesap bilgisi</td><td>Rol (üye, üretici, editör, yönetici), hesabın etkin olup olmadığı, son giriş zamanı</td><td>Üye, üretici, yönetici</td></tr>
+      <tr><td>Oturum güvenliği</td><td>Oturumun açılış ve bitiş zamanı, istemci türü (site, panel, uygulama), oturum anahtarının geri döndürülemez özeti</td><td>Üye, üretici, yönetici</td></tr>
+      <tr><td>Üretici profili ve eserler</td><td>Profil adı, kısa tanım, hakkımda yazısı, profil fotoğrafı; yüklenen şiir, ilahi, metin, ses dosyası, görsel; telif beyanının zamanı</td><td>Üretici</td></tr>
+      <tr><td>Moderasyon kayıtları</td><td>Eseri kimin, ne zaman onayladığı veya reddettiği ve ret notu</td><td>Yönetici</td></tr>
+      <tr><td>Platform içi etkileşim</td><td>Beğenilen ve kaydedilen eserler, takip edilen üreticiler, uygulama içi bildirimler</td><td>Üye</td></tr>
+      <tr><td>İşlem kaydı</td><td>Panelde yapılan değişikliklerin zamanı, e-posta, rol, işlem ve sonucu (içerik ve IP yok)</td><td>Üretici, yönetici</td></tr>
+      <tr><td>İletişim formu</td><td>Ad, e-posta, konu, mesaj</td><td>Formu dolduran</td></tr>
+      <tr><td>Görüntülenme sayımı</td><td>IP adresi ve tarayıcı bilgisinden üretilen, gizli anahtarla tuzlanmış tek yönlü özet</td><td>Ziyaretçi</td></tr>
+    </tbody>
+  </table>
+  <p>Sitedeki genel ziyaret sayıları, çerez kullanmayan Cloudflare Web Analytics ile toplu olarak ölçülür; kişiye özel profil oluşturulmaz.</p>
+
+  <h2>İşleme amaçları ve hukuki sebepler</h2>
+  <p>Veriler aşağıdaki amaçlarla ve KVKK m.5/2'deki hukuki sebeplere dayanılarak, otomatik yollarla işlenir. Pazarlama, reklam veya profil çıkarma amacıyla işleme yapılmaz; bu nedenle açık rıza istenmez.</p>
+  <table>
+    <thead><tr><th>Amaç</th><th>İlgili veriler</th><th>Hukuki sebep</th></tr></thead>
+    <tbody>
+      <tr><td>Hesap açmak, giriş yaptırmak, oturumu korumak</td><td>Kimlik ve iletişim, hesap, oturum güvenliği</td><td>Sözleşmenin kurulması ve ifası (m.5/2-c)</td></tr>
+      <tr><td>Eserleri yayınlamak ve üretici profilini göstermek</td><td>Üretici profili ve eserler</td><td>Sözleşmenin ifası (m.5/2-c); ilgili kişinin kendisince alenileştirme (m.5/2-d)</td></tr>
+      <tr><td>Eserleri yayından önce denetlemek, telif beyanını saklamak</td><td>Eserler, telif beyanı, moderasyon kayıtları</td><td>Hukuki yükümlülük (m.5/2-ç); bir hakkın tesisi, kullanılması veya korunması (m.5/2-e)</td></tr>
+      <tr><td>Beğeni, kaydetme, takip ve bildirim özelliklerini sunmak</td><td>Platform içi etkileşim</td><td>Sözleşmenin ifası (m.5/2-c)</td></tr>
+      <tr><td>Paneldeki değişiklikleri izlemek, kötüye kullanımı önlemek</td><td>İşlem kaydı</td><td>Meşru menfaat (m.5/2-f)</td></tr>
+      <tr><td>Mesajlara yanıt vermek</td><td>İletişim formu</td><td>Meşru menfaat (m.5/2-f)</td></tr>
+      <tr><td>Görüntülenmeleri aynı kişiyi tekrar saymadan saymak</td><td>Görüntülenme özeti</td><td>Meşru menfaat (m.5/2-f)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Kişisel verilerin aktarılması</h2>
+  <p>Veriler satılmaz ve reklam amaçlı paylaşılmaz. Yalnızca hizmetin çalışması için gereken sınırlı veri aşağıdaki alıcılara aktarılır.</p>
+  <table>
+    <thead><tr><th>Alıcı</th><th>Ne için</th><th>Hangi veri</th><th>Yer</th></tr></thead>
+    <tbody>
+      <tr><td>Google</td><td>Google ile girişin doğrulanması</td><td>Giriş sırasında Google'ın verdiği kimlik bilgisi</td><td>Yurt dışı</td></tr>
+      <tr><td>Apple</td><td>Apple ile girişin doğrulanması</td><td>Giriş sırasında Apple'ın verdiği kimlik bilgisi</td><td>Yurt dışı</td></tr>
+      <tr><td>Cloudflare</td><td>Ziyaret sayıları, istenmeyen otomatik mesajların engellenmesi (Turnstile), [kullanılıyorsa: içerik dağıtımı ve dosya depolama]</td><td>Toplu ziyaret verisi; iletişim formunda doğrulama için IP</td><td>Yurt dışı</td></tr>
+      <tr><td>Sunucu ve dosya depolama sağlayıcısı</td><td>Veritabanının ve yüklenen dosyaların barındırılması</td><td>Bu metindeki tüm veriler</td><td>[Sağlayıcı adı ve ülkesi]</td></tr>
+      <tr><td>Yetkili kamu kurum ve kuruluşları</td><td>Kanunen zorunlu talepler</td><td>Talep edilen veri</td><td>Yurt içi</td></tr>
+    </tbody>
+  </table>
+  <p>Yurt dışına aktarım, KVKK m.9'da öngörülen güvencelere (örneğin Kurul'un ilan ettiği standart sözleşmeler) uygun olarak yapılır.</p>
+  <p>Yayınlanan eserler, üretici adı ve profil bilgileri, eserin doğası gereği sitede herkese açık olarak görünür.</p>
+
+  <h2>Saklama süreleri</h2>
+  <p>Veriler, işlenme amacı için gereken süre kadar saklanır; süre dolunca silinir, yok edilir veya anonim hale getirilir.</p>
+  <table>
+    <thead><tr><th>Veri</th><th>Saklama süresi</th></tr></thead>
+    <tbody>
+      <tr><td>Hesap, profil ve eserler</td><td>Hesap silinene kadar; silme talebinden sonra [X gün] içinde</td></tr>
+      <tr><td>Oturum kayıtları</td><td>Oturum en fazla 14 gün geçerlidir; biten oturum kayıtları [X gün] sonra silinir</td></tr>
+      <tr><td>Görüntülenme özeti</td><td>24 saat (sonra kendiliğinden silinir)</td></tr>
+      <tr><td>Beğeni, kaydetme, takip, bildirim</td><td>Kullanıcı geri alıncaya veya hesap silinene kadar</td></tr>
+      <tr><td>İşlem kaydı (panel)</td><td>[X yıl]</td></tr>
+      <tr><td>Moderasyon kayıtları ve telif beyanı</td><td>Eser yayında kaldıkça ve sonrasında [zamanaşımı süresi]</td></tr>
+      <tr><td>İletişim mesajları</td><td>[X ay]</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Çerezler</h2>
+  <p>Site yalnızca zorunlu çerezler kullanır. Reklam, izleme veya analiz çerezi yoktur; bu yüzden çerez onayı istenmez.</p>
+  <table>
+    <thead><tr><th>Çerez</th><th>Amacı</th><th>Süresi</th></tr></thead>
+    <tbody>
+      <tr><td>Üye oturumu</td><td>Giriş yapmış üyeyi tanımak (imzalı, tarayıcı betiklerine kapalı)</td><td>En fazla 30 gün veya çıkış yapılana kadar</td></tr>
+      <tr><td>Güvenlik (CSRF)</td><td>Formların başka sitelerden gönderilmesini engellemek</td><td>2 saat</td></tr>
+      <tr><td>Panel oturumu</td><td>Panele giriş yapmış kullanıcıyı tanımak</td><td>En fazla 12 saat</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Haklarınız</h2>
+  <p>KVKK m.11 uyarınca veri sorumlusuna başvurarak şunları isteyebilirsiniz:</p>
+  <ol>
+    <li>Kişisel verinizin işlenip işlenmediğini öğrenmek.</li>
+    <li>İşlendiyse buna ilişkin bilgi istemek.</li>
+    <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenmek.</li>
+    <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilmek.</li>
+    <li>Eksik veya yanlış işlenmişse düzeltilmesini istemek.</li>
+    <li>KVKK m.7'deki şartlar çerçevesinde silinmesini veya yok edilmesini istemek.</li>
+    <li>Düzeltme, silme veya yok etme işlemlerinin, verinin aktarıldığı üçüncü kişilere bildirilmesini istemek.</li>
+    <li>Yalnızca otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etmek.</li>
+    <li>Kanuna aykırı işleme nedeniyle zarara uğrarsanız zararın giderilmesini talep etmek.</li>
+  </ol>
+
+  <h3>Nasıl başvurulur</h3>
+  <p>Başvurunuzu, kimliğinizi doğrulayacak bilgilerle birlikte <strong>[başvuru e-posta adresi]</strong> adresine, kayıtlı e-posta adresinizden gönderebilir veya <strong>[posta adresi]</strong> adresine yazılı olarak iletebilirsiniz. Başvurular, talebin niteliğine göre en geç 30 gün içinde ücretsiz olarak sonuçlandırılır; işlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulu'nca belirlenen tarifedeki ücret alınabilir.</p>
+  <p>Başvurunuzun reddedilmesi, yanıtı yetersiz bulmanız veya süresinde yanıt verilmemesi hâlinde Kişisel Verileri Koruma Kurulu'na şikayette bulunabilirsiniz.</p>
+</article>
+{% endblock %}

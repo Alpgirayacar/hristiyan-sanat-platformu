@@ -17,6 +17,7 @@ class Paths:
     ROBOTS = "/robots.txt"
     SITEMAP = "/sitemap.xml"
     LOGIN = "/login"
+    PRIVACY = "/kvkk"
     LOGIN_ACCOUNTS = "/login/accounts"
     LOGOUT = "/logout"
     SAVED = "/saved"

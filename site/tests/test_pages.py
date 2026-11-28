@@ -132,3 +132,11 @@ def test_robots_points_to_sitemap(client: TestClient) -> None:
 
 def test_healthz(client: TestClient) -> None:
     assert client.get("/healthz").text == "ok"
+
+
+def test_the_privacy_notice_is_linked_from_every_page(client: TestClient) -> None:
+    page = client.get("/kvkk")
+    assert page.status_code == 200
+    assert "KVKK" in page.text
+    assert "6698" in page.text
+    assert 'href="/kvkk"' in client.get("/login").text

@@ -126,6 +126,9 @@ class SitePages:
             Paths.CONTACT, self.contact_submit, methods=["POST"], response_class=HTMLResponse
         )
         router.add_api_route(
+            Paths.PRIVACY, self.privacy, methods=["GET"], response_class=HTMLResponse
+        )
+        router.add_api_route(
             Paths.LOGIN, self.login_page, methods=["GET"], response_class=HTMLResponse
         )
         router.add_api_route(
@@ -265,6 +268,10 @@ class SitePages:
     # --- contact -------------------------------------------------------------------------
 
     # --- members: sign in (local demo accounts for now) and out -------------------------
+
+    def privacy(self, request: Request) -> HTMLResponse:
+        """The KVKK privacy notice (static text in the template)."""
+        return self._renderer.page(request, "privacy.html")
 
     def login_page(self, request: Request) -> HTMLResponse:
         context = {"dev_login": self._settings.dev_login}
