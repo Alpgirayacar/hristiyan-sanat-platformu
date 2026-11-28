@@ -28,6 +28,7 @@ from app.core.config import Settings
 from app.core.errors import AuthenticationError, PermissionDeniedError, ServiceUnavailableError
 from app.integrations.identity import IdentityError, IdentityVerifier
 from app.models.users import (
+    PANEL_ROLES,
     ROLE_ADMIN,
     ROLE_CREATOR,
     ROLE_EDITOR,
@@ -274,6 +275,10 @@ class AuthService:
             self._uow.commit()
 
     def _open_session(self, user: User, client: str) -> TokenPair:
+        if client not in ("mobile", "site") and user.role not in PANEL_ROLES:
+            # The panel is for creators and staff. Refused here, before any session exists, so
+            # a member never holds panel tokens (the panel checks again on its side).
+            raise PermissionDeniedError("panel_not_allowed")
         now = self._clock.now()
         user.last_login_at = now
         session = self._uow.auth_sessions.add(

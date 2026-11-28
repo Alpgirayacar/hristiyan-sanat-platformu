@@ -61,3 +61,29 @@ def test_a_member_sees_published_works_only_and_no_staff_endpoint(api: Api) -> N
     assert api.client.post("/api/v1/tags", json={"name": "x"}, headers=member).status_code == 403
     creator = api.headers_for("creator", "sair@example.com")
     assert api.client.get("/api/v1/analytics/summary", headers=creator).status_code == 403
+
+
+def test_a_member_never_gets_a_panel_session(api: Api) -> None:
+    _create(api, "uye1@demo.example.com", "member")
+    for path, body in (
+        ("/api/v1/auth/dev-login", {"client": "panel", "email": "uye1@demo.example.com"}),
+        ("/api/v1/auth/google", {"id_token": "google:uye1@demo.example.com", "client": "panel"}),
+    ):
+        response = api.client.post(path, json=body)
+        assert response.status_code == 403, path
+        assert response.json()["code"] == "panel_not_allowed"
+    site = api.client.post(
+        "/api/v1/auth/dev-login", json={"client": "site", "email": "uye1@demo.example.com"}
+    )
+    assert site.status_code == 200
+
+
+def test_the_audit_log_keeps_panel_roles_only(api: Api) -> None:
+    member = api.headers_for("member", "uye@example.com")
+    editor = api.headers_for("editor")
+    api.client.post("/api/v1/tags", json={"name": "Umut"}, headers=editor)
+    api.client.put("/api/v1/works/nothing-here/like", headers=member)
+    log = api.client.get("/api/v1/audit-log", headers=api.headers_for()).json()
+    emails = {row["email"] for row in log}
+    assert "editor@example.com" in emails
+    assert "uye@example.com" not in emails

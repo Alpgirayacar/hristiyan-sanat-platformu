@@ -80,7 +80,11 @@ class Api:
                 "/api/v1/users", json={"email": email, "role": role}, headers=superadmin
             )
             assert created.status_code == 201, created.text
-            response = self.client.post("/api/v1/auth/google", json={"id_token": f"google:{email}"})
+            # Members never get panel sessions: they sign in from the app (or the site).
+            client = "mobile" if role == "member" else "panel"
+            response = self.client.post(
+                "/api/v1/auth/google", json={"id_token": f"google:{email}", "client": client}
+            )
         assert response.status_code == 200, response.text
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
