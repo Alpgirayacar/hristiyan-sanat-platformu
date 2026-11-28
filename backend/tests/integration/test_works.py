@@ -14,7 +14,9 @@ ME = "/api/v1/me"
 
 def _creator(api: Api, email: str, fields: list[str]) -> dict[str, str]:
     headers = api.headers_for("creator", email)
-    response = api.client.put(f"{ME}/creator", json={"fields": fields}, headers=headers)
+    response = api.client.put(
+        f"{ME}/creator", json={"fields": fields, "accuracy_confirmed": True}, headers=headers
+    )
     assert response.status_code == 200, response.text
     return headers
 
@@ -26,10 +28,15 @@ def test_first_visit_makes_a_profile_and_fields_decide_the_kinds(api: Api) -> No
     assert first.json()["fields"] == []
     assert first.json()["allowed_kinds"] == []
     updated = api.client.put(
-        f"{ME}/creator", json={"fields": ["poet", "musician"]}, headers=headers
+        f"{ME}/creator",
+        json={"fields": ["poet", "musician"], "accuracy_confirmed": True},
+        headers=headers,
     )
     assert updated.json()["allowed_kinds"] == ["poem", "hymn"]
-    assert api.client.put(f"{ME}/creator", json={"fields": []}, headers=headers).status_code == 422
+    empty = api.client.put(
+        f"{ME}/creator", json={"fields": [], "accuracy_confirmed": True}, headers=headers
+    )
+    assert empty.status_code == 422
 
 
 def test_a_creator_uploads_only_the_kinds_of_their_fields(api: Api) -> None:

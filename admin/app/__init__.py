@@ -107,6 +107,7 @@ class PanelApp:
             "current_user": user,
             "upload_max_mb": self.settings.upload_max_mb,
             "app_name": self.settings.app_name,
+            "site_url": str(self.settings.site_url).rstrip("/"),
         }
 
 

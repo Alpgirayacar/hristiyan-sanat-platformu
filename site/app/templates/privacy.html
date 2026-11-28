@@ -4,7 +4,7 @@
 {% block title %}KVKK Aydınlatma Metni{% endblock %}
 {% block description %}Kişisel verilerinizin nasıl işlendiğine ilişkin 6698 sayılı KVKK kapsamında aydınlatma metni.{% endblock %}
 {% block main %}
-<article class="privacy">
+<article class="privacy prose-page">
   <h1>KVKK Aydınlatma Metni</h1>
   <p>Bu metin, platformu kullanan herkesin kişisel verilerinin nasıl işlendiğini 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca açıklar.</p>
 
@@ -27,7 +27,9 @@
       <tr><td>Kimlik ve iletişim</td><td>Ad, e-posta adresi, Google/Apple hesap kimliği</td><td>Üye, üretici, yönetici</td></tr>
       <tr><td>Hesap bilgisi</td><td>Rol (üye, üretici, editör, yönetici), hesabın etkin olup olmadığı, son giriş zamanı</td><td>Üye, üretici, yönetici</td></tr>
       <tr><td>Oturum güvenliği</td><td>Oturumun açılış ve bitiş zamanı, istemci türü (site, panel, uygulama), oturum anahtarının geri döndürülemez özeti</td><td>Üye, üretici, yönetici</td></tr>
-      <tr><td>Üretici profili ve eserler</td><td>Profil adı, kısa tanım, hakkımda yazısı, profil fotoğrafı; yüklenen şiir, ilahi, metin, ses dosyası, görsel; telif beyanının zamanı</td><td>Üretici</td></tr>
+      <tr><td>Üretici profili ve eserler</td><td>Kullanıcı adı, yazı türleri, kendini tanıtma yazısı, profil fotoğrafı; yüklenen şiir, ilahi, metin, ses dosyası, görsel; telif beyanının zamanı</td><td>Üretici</td></tr>
+      <tr><td>Yazar kayıt bilgileri (sitede gösterilmez)</td><td>Adı soyadı, doğum tarihi, yaşadığı şehir, bilgilerin doğruluğuna ilişkin onayın kaydı</td><td>Üretici</td></tr>
+      <tr><td>Özel nitelikli kişisel veri</td><td>Pastör adı (dini inancı gösterebilir) ve buna verilen açık rızanın zamanı; yalnızca üretici isterse ve açık rıza verirse</td><td>Üretici</td></tr>
       <tr><td>Moderasyon kayıtları</td><td>Eseri kimin, ne zaman onayladığı veya reddettiği ve ret notu</td><td>Yönetici</td></tr>
       <tr><td>Platform içi etkileşim</td><td>Beğenilen ve kaydedilen eserler, takip edilen üreticiler, uygulama içi bildirimler</td><td>Üye</td></tr>
       <tr><td>İşlem kaydı</td><td>Panelde yapılan değişikliklerin zamanı, e-posta, rol, işlem ve sonucu (içerik ve IP yok)</td><td>Üretici, yönetici</td></tr>
@@ -38,13 +40,15 @@
   <p>Sitedeki genel ziyaret sayıları, çerez kullanmayan Cloudflare Web Analytics ile toplu olarak ölçülür; kişiye özel profil oluşturulmaz.</p>
 
   <h2>İşleme amaçları ve hukuki sebepler</h2>
-  <p>Veriler aşağıdaki amaçlarla ve KVKK m.5/2'deki hukuki sebeplere dayanılarak, otomatik yollarla işlenir. Pazarlama, reklam veya profil çıkarma amacıyla işleme yapılmaz; bu nedenle açık rıza istenmez.</p>
+  <p>Veriler aşağıdaki amaçlarla ve KVKK m.5/2'deki hukuki sebeplere dayanılarak, otomatik yollarla işlenir. Pazarlama, reklam veya profil çıkarma amacıyla işleme yapılmaz. Tek istisna pastör adıdır: dini inancı gösterebileceği için özel nitelikli kişisel veri sayılabilir ve yalnızca açık rızanızla (m.6) işlenir.</p>
   <table>
     <thead><tr><th>Amaç</th><th>İlgili veriler</th><th>Hukuki sebep</th></tr></thead>
     <tbody>
       <tr><td>Hesap açmak, giriş yaptırmak, oturumu korumak</td><td>Kimlik ve iletişim, hesap, oturum güvenliği</td><td>Sözleşmenin kurulması ve ifası (m.5/2-c)</td></tr>
       <tr><td>Eserleri yayınlamak ve üretici profilini göstermek</td><td>Üretici profili ve eserler</td><td>Sözleşmenin ifası (m.5/2-c); ilgili kişinin kendisince alenileştirme (m.5/2-d)</td></tr>
       <tr><td>Eserleri yayından önce denetlemek, telif beyanını saklamak</td><td>Eserler, telif beyanı, moderasyon kayıtları</td><td>Hukuki yükümlülük (m.5/2-ç); bir hakkın tesisi, kullanılması veya korunması (m.5/2-e)</td></tr>
+      <tr><td>Yazar kaydını tamamlamak ve üreticinin kimliğini doğrulamak</td><td>Yazar kayıt bilgileri</td><td>Sözleşmenin kurulması ve ifası (m.5/2-c)</td></tr>
+      <tr><td>Üreticinin bağlı olduğu kilisenin pastörünü kayıt altına almak</td><td>Pastör adı</td><td>Açık rıza (m.6/2). Rıza, pastör adı silinerek her zaman geri alınabilir.</td></tr>
       <tr><td>Beğeni, kaydetme, takip ve bildirim özelliklerini sunmak</td><td>Platform içi etkileşim</td><td>Sözleşmenin ifası (m.5/2-c)</td></tr>
       <tr><td>Paneldeki değişiklikleri izlemek, kötüye kullanımı önlemek</td><td>İşlem kaydı</td><td>Meşru menfaat (m.5/2-f)</td></tr>
       <tr><td>Mesajlara yanıt vermek</td><td>İletişim formu</td><td>Meşru menfaat (m.5/2-f)</td></tr>
@@ -73,6 +77,8 @@
     <thead><tr><th>Veri</th><th>Saklama süresi</th></tr></thead>
     <tbody>
       <tr><td>Hesap, profil ve eserler</td><td>Hesap silinene kadar; silme talebinden sonra [X gün] içinde</td></tr>
+      <tr><td>Yazar kayıt bilgileri</td><td>Hesap silinene kadar</td></tr>
+      <tr><td>Pastör adı</td><td>Açık rıza geri alınana (ad silinene) veya hesap silinene kadar; rıza geri alınınca hemen silinir</td></tr>
       <tr><td>Oturum kayıtları</td><td>Oturum en fazla 14 gün geçerlidir; biten oturum kayıtları [X gün] sonra silinir</td></tr>
       <tr><td>Görüntülenme özeti</td><td>24 saat (sonra kendiliğinden silinir)</td></tr>
       <tr><td>Beğeni, kaydetme, takip, bildirim</td><td>Kullanıcı geri alıncaya veya hesap silinene kadar</td></tr>

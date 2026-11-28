@@ -145,3 +145,31 @@ def test_rejecting_sends_the_note(client: FlaskClient, api: respx.MockRouter) ->
     )
     assert response.status_code == 302
     assert json.loads(reject.calls.last.request.content) == {"note": "Telif belirsiz"}
+
+
+def test_the_writer_form_sends_the_signup_details(
+    client: FlaskClient, api: respx.MockRouter
+) -> None:
+    sign_in_session(client, role="creator")
+    saved = api.put(f"{API}/me/creator").mock(return_value=httpx.Response(200, json=CREATOR))
+    token = signed_in_csrf(client)
+    response = client.post(
+        "/my/profile",
+        data={
+            "csrf_token": token,
+            "display_name": "Isik Sair",
+            "fields": ["poet", "unknown"],
+            "pastor_name": "Peder Ornek",
+            "special_data_consent": "1",
+            "birth_date": "1990-05-01",
+            "city": "Izmir",
+            "accuracy_confirmed": "1",
+        },
+    )
+    assert response.status_code == 302
+    body = json.loads(saved.calls.last.request.content)
+    assert body["fields"] == ["poet"]
+    assert body["pastor_name"] == "Peder Ornek"
+    assert body["special_data_consent"] is True
+    assert body["accuracy_confirmed"] is True
+    assert body["birth_date"] == "1990-05-01"

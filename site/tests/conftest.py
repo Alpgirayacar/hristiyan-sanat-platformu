@@ -3,6 +3,7 @@
 from collections.abc import Callable, Iterator
 from typing import Any
 
+import httpx
 import pytest
 import respx
 from fastapi import FastAPI
@@ -18,6 +19,8 @@ ARTICLES_URL = f"{API_URL}/api/v1/articles"
 REDIRECT_URL = f"{API_URL}/api/v1/redirects/resolve"
 CONTACT_URL = f"{API_URL}/api/v1/contact-messages"
 EVENTS_URL = f"{API_URL}/api/v1/analytics/events"
+DISCOVER_URL = f"{API_URL}/api/v1/discover"
+NO_PICKS = {"favorite": None, "top_creator": None, "top_image": None}
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
 BOT_UA = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 
@@ -63,6 +66,11 @@ def client(app: FastAPI) -> TestClient:
 def api() -> Iterator[respx.MockRouter]:
     """Every API call must be mocked; an unexpected call fails the test."""
     with respx.mock(assert_all_called=False, assert_all_mocked=True) as router:
+        # The home and list pages ask for the week's picks; empty unless a test says otherwise
+        # (api["discover"].mock(...)).
+        router.get(DISCOVER_URL, name="discover").mock(
+            return_value=httpx.Response(200, json=NO_PICKS)
+        )
         yield router
 
 

@@ -144,16 +144,34 @@ def profile() -> str:
 def save_profile() -> tuple[str, int] | Response:
     form = FormReader()
     chosen = [field for field in form.values("fields") if field in FIELDS]
-    body = {"fields": chosen, "headline": form.text("headline"), "bio": form.text("bio")}
+    body: Json = {
+        "fields": chosen,
+        "accuracy_confirmed": form.flag("accuracy_confirmed"),
+        "display_name": form.text("display_name"),
+        "full_name": form.text("full_name"),
+        "bio": form.text("bio"),
+        "pastor_name": form.text("pastor_name"),
+        "special_data_consent": form.flag("special_data_consent"),
+        "birth_date": form.optional("birth_date"),
+        "city": form.text("city"),
+    }
     try:
         backend().works.update_creator(body)
     except ApiError as exc:
         if not exc.shows_on_form:
             raise
-        creator = backend().works.creator() | {"fields": chosen}
-        page = render_template(
-            "works/profile.html", creator=creator, fields=FIELDS, error="fields_invalid"
-        )
+        entered = {
+            "name": body["display_name"],
+            "fields": chosen,
+            "full_name": body["full_name"],
+            "bio": body["bio"],
+            "pastor_name": body["pastor_name"],
+            "special_data_consent": body["special_data_consent"],
+            "birth_date": body["birth_date"],
+            "city": body["city"],
+        }
+        creator = backend().works.creator() | entered
+        page = render_template("works/profile.html", creator=creator, fields=FIELDS, error=exc.code)
         return page, 422
     flash_notice("saved")
     return redirect(url_for("works.mine"))

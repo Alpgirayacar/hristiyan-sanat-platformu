@@ -2,13 +2,14 @@
 removing is a plain delete, so a double click or two parallel requests leave exactly one row, and
 the returned flag tells the service whether a counter must move."""
 
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, delete, select, update
+from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.pagination import Page, PageRequest
-from app.models.content import WORK_STATUS_PUBLISHED, Article, Author
+from app.models.content import WORK_STATUS_PUBLISHED, Article, ArticleAuthor, Author
 from app.models.social import Follow, Notification, WorkLike, WorkSave
 from app.repositories.base import SqlRepository
 
@@ -44,6 +45,53 @@ class WorkLikeRepository(_PairRepository[WorkLike]):
             .where(Article.id == article_id)
             .values(like_count=Article.like_count + step)
             .execution_options(synchronize_session=False)
+        )
+
+    def top_work(self, since: datetime, kinds: tuple[str, ...] | None = None) -> Article | None:
+        """The published work with the most likes since `since`; if none was liked in that time,
+        the one with the most likes ever (so the home page is never empty)."""
+        recent = (
+            select(Article)
+            .join(WorkLike, WorkLike.article_id == Article.id)
+            .where(Article.status == WORK_STATUS_PUBLISHED, WorkLike.created_at >= since)
+            .group_by(Article.id)
+            .order_by(func.count().desc(), Article.id.desc())
+            .limit(1)
+        )
+        ever = (
+            select(Article)
+            .where(Article.status == WORK_STATUS_PUBLISHED, Article.like_count > 0)
+            .order_by(Article.like_count.desc(), Article.id.desc())
+            .limit(1)
+        )
+        if kinds is not None:
+            recent = recent.where(Article.kind.in_(kinds))
+            ever = ever.where(Article.kind.in_(kinds))
+        return self.session.scalars(recent).first() or self.session.scalars(ever).first()
+
+    def top_creator(self, since: datetime) -> Author | None:
+        """The creator whose published works got the most likes since `since` (else ever)."""
+        base = (
+            select(Author)
+            .join(ArticleAuthor, ArticleAuthor.author_id == Author.id)
+            .join(Article, Article.id == ArticleAuthor.article_id)
+            .where(Article.status == WORK_STATUS_PUBLISHED)
+            .group_by(Author.id)
+        )
+        recent = (
+            base.join(WorkLike, WorkLike.article_id == Article.id)
+            .where(WorkLike.created_at >= since)
+            .order_by(func.count().desc(), Author.id.desc())
+            .limit(1)
+        )
+        ever = (
+            base.having(func.sum(Article.like_count) > 0)
+            .order_by(func.sum(Article.like_count).desc(), Author.id.desc())
+            .limit(1)
+        )
+        return (
+            self.session.scalars(recent).unique().first()
+            or self.session.scalars(ever).unique().first()
         )
 
 

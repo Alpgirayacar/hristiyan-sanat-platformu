@@ -118,6 +118,14 @@ class Me(ApiModel):
     role: str
 
 
+class Discover(ApiModel):
+    """The home page's picks: the week's most liked work, creator and image."""
+
+    favorite: ArticleItem | None = None
+    top_creator: Author | None = None
+    top_image: ArticleItem | None = None
+
+
 class WorkState(ApiModel):
     """What the signed-in member did on one work."""
 

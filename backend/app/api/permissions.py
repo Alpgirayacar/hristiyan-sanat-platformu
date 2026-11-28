@@ -33,6 +33,8 @@ RULES: dict[tuple[str, str], str] = {
     ("GET", "/authors"): SITE,
     ("GET", "/authors/{slug}"): SITE,
     ("GET", "/site-settings"): SITE,
+    # The home page's picks: published works and public creator fields only.
+    ("GET", "/discover"): SITE,
     ("GET", "/redirects/resolve"): SITE,
     ("POST", "/contact-messages"): SITE,
     ("POST", "/analytics/events"): SITE,

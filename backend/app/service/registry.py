@@ -102,7 +102,7 @@ class ServiceRegistry:
 
     @cached_property
     def social(self) -> SocialService:
-        return SocialService(self.uow)
+        return SocialService(self.uow, self._deps.clock)
 
     @cached_property
     def works(self) -> WorkService:

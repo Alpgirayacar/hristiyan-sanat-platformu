@@ -1,6 +1,7 @@
 """A creator's profile and works, and the moderation queue (spec 0004)."""
 
 import uuid
+from datetime import date
 from typing import Literal
 
 from pydantic import Field
@@ -15,6 +16,8 @@ CreatorFieldName = Literal["writer", "poet", "storyteller", "musician", "illustr
 
 
 class CreatorOut(OutputModel):
+    """The creator's own profile, private details included (only ever sent to the creator)."""
+
     slug: str
     name: str
     headline: str
@@ -23,12 +26,29 @@ class CreatorOut(OutputModel):
     is_trusted: bool
     # The kinds the upload buttons offer (from the fields; staff: every kind).
     allowed_kinds: list[str]
+    email: str
+    full_name: str
+    pastor_name: str
+    birth_date: date | None
+    city: str
+    special_data_consent: bool
 
 
 class CreatorUpdate(InputModel):
+    """The writer sign-up form (design 3)."""
+
     fields: list[CreatorFieldName] = Field(min_length=1, max_length=6)
+    # "Bilgilerimin dogrulugundan sorumlu oldugumu onayliyorum" must be ticked.
+    accuracy_confirmed: bool
+    display_name: str | None = Field(default=None, max_length=200)
+    full_name: str | None = Field(default=None, max_length=200)
     headline: str | None = Field(default=None, max_length=200)
     bio: str | None = Field(default=None, max_length=5000)
+    pastor_name: str | None = Field(default=None, max_length=200)
+    # Explicit consent to process the pastor's name (KVKK art. 6); required with a pastor name.
+    special_data_consent: bool = False
+    birth_date: date | None = None
+    city: str | None = Field(default=None, max_length=100)
 
 
 class WorkIn(InputModel):

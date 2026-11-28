@@ -38,6 +38,7 @@ class PageRenderer:
         env = self.templates.env
         env.globals["paths"] = Paths
         env.globals["turnstile_site_key"] = settings.turnstile_site_key
+        env.globals["panel_url"] = str(settings.panel_url).rstrip("/")
         env.filters["local_date"] = self.local_date
         env.filters["filesize"] = self.filesize
 

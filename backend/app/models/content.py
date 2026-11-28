@@ -15,12 +15,13 @@ guarantees the states are known, that nothing leaves draft without a rights decl
 a published work has a publication time.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     Column,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -54,6 +55,7 @@ SEO_TITLE_MAX_LENGTH = 70
 SEO_DESCRIPTION_MAX_LENGTH = 160
 VISITOR_HASH_LENGTH = 64
 HEADLINE_MAX_LENGTH = 200
+CITY_MAX_LENGTH = 100
 REVIEW_NOTE_MAX_LENGTH = 1000
 
 # A work's form. Fixed: the site's main menu. A new kind is one constant and one migration.
@@ -142,12 +144,22 @@ class Tag(SlugMixin, TimestampMixin, Entity):
 
 
 class Author(SlugMixin, TimestampMixin, Entity):
-    """A creator profile. `user_id` is empty for a profile the staff keep (no account behind it)."""
+    """A creator profile. `user_id` is empty for a profile the staff keep (no account behind it).
+
+    `pastor_name`, `birth_date` and `city` come from the writer sign-up form and are PRIVATE: never
+    shown on the site nor sent to the site key. A pastor's or priest's name can reveal the
+    creator's religious belief, special category data under KVKK art. 6: it is stored only with
+    the creator's explicit consent (`special_data_consent_at`, checked by the table).
+    """
 
     __tablename__ = "authors"
     __table_args__ = (
         CheckConstraint(not_blank("name"), name="name_not_blank"),
         CheckConstraint(slug_format(), name="slug_format"),
+        CheckConstraint(
+            "pastor_name = '' OR special_data_consent_at IS NOT NULL",
+            name="pastor_name_needs_consent",
+        ),
     )
 
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
@@ -166,6 +178,11 @@ class Author(SlugMixin, TimestampMixin, Entity):
     is_trusted: Mapped[bool] = mapped_column(default=False)
     # Set by an admin: shown among the site's featured creators.
     is_featured: Mapped[bool] = mapped_column(default=False)
+    # Private sign-up details (see the class docstring).
+    pastor_name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH), default="")
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    city: Mapped[str] = mapped_column(String(CITY_MAX_LENGTH), default="")
+    special_data_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     avatar: Mapped[StoredFile | None] = relationship(lazy="joined")
     field_links: Mapped[list[CreatorField]] = relationship(

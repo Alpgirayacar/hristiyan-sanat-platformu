@@ -12,7 +12,9 @@ V1 = "/api/v1"
 def _published_poem(api: Api) -> tuple[str, str, dict[str, str]]:
     """(work slug, creator slug, creator headers) of a published poem."""
     poet = api.headers_for("creator", "sair@example.com")
-    api.client.put(f"{V1}/me/creator", json={"fields": ["poet"]}, headers=poet)
+    api.client.put(
+        f"{V1}/me/creator", json={"fields": ["poet"], "accuracy_confirmed": True}, headers=poet
+    )
     slug = api.client.post(
         f"{V1}/me/works",
         json={"kind": "poem", "title": "Isik", "body_html": "<p>dize</p>"},

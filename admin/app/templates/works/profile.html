@@ -2,34 +2,63 @@
 {% import "_ui.html" as ui %}
 {% import "works/_names.html" as names %}
 {% from "_messages.html" import error_box %}
-{% block title %}Profilim{% endblock %}
+{#- The writer sign-up form (design 3): yellow → orange sheet, teal labels. -#}
+{% block title %}Yazar kayıt formu{% endblock %}
 {% block content %}
-{% call ui.header("Profilim") %}{% endcall %}
 {{ error_box(error) }}
-<form method="post" action="{{ url_for('works.save_profile') }}" class="card form-card">
+<form method="post" action="{{ url_for('works.save_profile') }}" class="writer-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <fieldset class="form-section">
-    <legend>Alanlarım</legend>
-    <p class="hint">Hangi alanlarda üretim yapıyorsunuz? Yükleme düğmeleri bu seçime göre çıkar; profilinizde de bu yazar.</p>
-    {% for field in fields %}
-    <label class="checkbox-label">
-      <input type="checkbox" name="fields" value="{{ field }}" {% if field in creator.fields %}checked{% endif %}>
-      {{ names.FIELD_NAMES[field] }}
+  <div class="writer-head">
+    <div class="writer-brand"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt="" width="113" height="124"><span>CALMIH</span></div>
+    <div class="writer-tab">Yazar kayıt formu</div>
+  </div>
+
+  <div class="writer-rows">
+    <label class="writer-row" for="f-name"><span>Kullanıcı Adı</span>
+      <input type="text" id="f-name" name="display_name" value="{{ creator.name }}" maxlength="200" required>
     </label>
-    {% endfor %}
-  </fieldset>
-  <fieldset class="form-section">
-    <legend>Profil</legend>
-    <div class="form-group">
-      <label for="f-headline">Kısa tanım</label>
-      <input type="text" id="f-headline" name="headline" value="{{ creator.headline }}" maxlength="200" placeholder="Örn. Şair · Müzisyen">
+    <div class="writer-row" role="group" aria-labelledby="types-label"><span id="types-label">Yazı Türü</span>
+      <div class="writer-choices">
+        {% for field in fields %}
+        <label><input type="checkbox" name="fields" value="{{ field }}" {% if field in creator.fields %}checked{% endif %}> {{ names.FIELD_NAMES[field] }}</label>
+        {% endfor %}
+      </div>
     </div>
-    <div class="form-group">
-      <label for="f-bio">Hakkımda</label>
-      <textarea id="f-bio" name="bio" rows="4" maxlength="5000">{{ creator.bio }}</textarea>
+    <label class="writer-row" for="f-pastor"><span>Pastör Adı</span>
+      <input type="text" id="f-pastor" name="pastor_name" value="{{ creator.pastor_name }}" maxlength="200">
+    </label>
+    <label class="writer-consent">
+      <input type="checkbox" name="special_data_consent" value="1" {% if creator.special_data_consent %}checked{% endif %}>
+      <span>Pastör adımın, dini inancımı gösterebilecek özel nitelikli kişisel veri olarak <a href="{{ site_url }}/kvkk" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'nde belirtilen amaçla işlenmesine açık rıza veriyorum. (Pastör adı yazarsanız zorunludur; adı silerseniz rızanız geri alınır.)</span>
+    </label>
+  </div>
+
+  <div class="writer-band">Kişisel Bilgiler</div>
+  <div class="writer-grid">
+    <div class="writer-rows">
+      <label class="writer-row" for="f-full"><span>Adı, Soyadı</span>
+        <input type="text" id="f-full" name="full_name" value="{{ creator.full_name }}" maxlength="200">
+      </label>
+      <label class="writer-row" for="f-birth"><span>Doğum Tarihi</span>
+        <input type="date" id="f-birth" name="birth_date" value="{{ creator.birth_date or '' }}">
+      </label>
+      <label class="writer-row" for="f-city"><span>Yaşadığı Şehir</span>
+        <input type="text" id="f-city" name="city" value="{{ creator.city }}" maxlength="100">
+      </label>
+      <div class="writer-row"><span>Mail adres</span><output>{{ creator.email }}</output></div>
     </div>
-    {% if creator.is_trusted %}<p class="hint">Güvenilir üreticisiniz: eserleriniz incelemeye girmeden yayınlanır.</p>{% endif %}
-  </fieldset>
-  <div class="form-actions"><button type="submit" class="btn btn-primary">Kaydet</button></div>
+    <div class="writer-rows">
+      <label class="writer-row writer-bio" for="f-bio"><span>Kendinizi tanıtın</span>
+        <textarea id="f-bio" name="bio" rows="6" maxlength="5000">{{ creator.bio }}</textarea>
+      </label>
+      <label class="writer-consent">
+        <input type="checkbox" name="accuracy_confirmed" value="1" required>
+        <span>Bilgilerimin doğruluğundan sorumlu olduğumu onaylıyorum</span>
+      </label>
+    </div>
+  </div>
+  <p class="writer-note">Pastör adı, doğum tarihi, şehir ve e-posta sitede gösterilmez. Sitede yalnızca kullanıcı adınız, yazı türleriniz ve tanıtım yazınız görünür.</p>
+  {% if creator.is_trusted %}<p class="writer-note">Güvenilir üreticisiniz: eserleriniz incelemeye girmeden yayınlanır.</p>{% endif %}
+  <div class="form-actions"><button type="submit" class="btn btn-primary writer-submit">Kaydet</button></div>
 </form>
 {% endblock %}

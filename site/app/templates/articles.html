@@ -1,7 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Yazılar{% endblock %}
+{% block title %}Eserler{% endblock %}
 {% block main %}
-<h1>Yazılar</h1>
-{% include "_article_list.html" %}
-{% include "_pager.html" %}
+<div class="feed">
+  <div class="feed-main">
+    <h1>Eserler</h1>
+    {% include "_article_list.html" %}
+    {% include "_pager.html" %}
+  </div>
+  {% include "_picks.html" %}
+</div>
 {% endblock %}

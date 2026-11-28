@@ -18,6 +18,7 @@ from app.models import (
     ArticlePage,
     Category,
     DevAccount,
+    Discover,
     Me,
     Redirect,
     Tag,
@@ -74,6 +75,7 @@ class ApiClient:
     WORK_STATE = f"{V1}/me/work-state"
     SAVED = f"{V1}/me/saved"
     REACTIONS = frozenset({"like", "save"})
+    DISCOVER = f"{V1}/discover"
     MAX_LIMIT = 100
 
     def __init__(
@@ -184,6 +186,9 @@ class ApiClient:
 
     def logout(self, refresh_token: str) -> None:
         self._post(self.LOGOUT, {"refresh_token": refresh_token})
+
+    def discover(self) -> Discover:
+        return self._parse(Discover, self._get(self.DISCOVER))
 
     def refresh(self, refresh_token: str) -> TokenPair:
         response = self._send("POST", self.REFRESH, json={"refresh_token": refresh_token})

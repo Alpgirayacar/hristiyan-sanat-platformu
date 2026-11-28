@@ -1,17 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Giriş yap{% endblock %}
+{% block body_class %}page-form{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
-<section class="login">
+<section class="form-sheet">
+  <div class="sheet-head">
+    <div class="sheet-brand"><img src="{{ paths.static('logo-mark.png') }}" alt="" width="113" height="124"><span>CALMIH</span></div>
+    <div class="tab">Okuyucu girişi</div>
+  </div>
   <h1>Giriş yap</h1>
-  <p>Her şey herkese açık. Giriş yaparsan beğenebilir, kaydedebilir, üreticileri takip edebilir ve yorum yazabilirsin.</p>
-  {% if dev_login %}
-  <p><a class="button" href="{{ paths.LOGIN_ACCOUNTS }}?provider=google">Google ile giriş yap</a></p>
-  <p><a class="button" href="{{ paths.LOGIN_ACCOUNTS }}?provider=apple">Apple ile giriş yap</a></p>
-  <p><small>Yerel mod: butonlar deneme hesaplarından birini seçtirir.</small></p>
-  {% else %}
-  <p><button type="button" disabled>Google ile giriş yap (yakında)</button></p>
-  <p><button type="button" disabled>Apple ile giriş yap (yakında)</button></p>
-  {% endif %}
+  <p>Her şey herkese açık. Giriş yaparsan beğenebilir, kaydedebilir ve üreticileri takip edebilirsin.</p>
+  <div class="provider-buttons">
+    {% if dev_login %}
+    <a class="provider" href="{{ paths.LOGIN_ACCOUNTS }}?provider=google">Google ile giriş yap</a>
+    <a class="provider" href="{{ paths.LOGIN_ACCOUNTS }}?provider=apple">Apple ile giriş yap</a>
+    {% else %}
+    <button class="provider" type="button" disabled>Google ile giriş yap (yakında)</button>
+    <button class="provider" type="button" disabled>Apple ile giriş yap (yakında)</button>
+    {% endif %}
+  </div>
+  {% if dev_login %}<p class="form-note">Yerel mod: butonlar deneme hesaplarından birini seçtirir.</p>{% endif %}
+  <p class="form-note">Eser yüklemek mi istiyorsun? <a href="{{ panel_url }}/login">Yazar ol</a>.</p>
 </section>
 {% endblock %}

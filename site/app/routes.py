@@ -21,7 +21,7 @@ from app.csrf import CsrfTokens
 from app.insights import InsightsBuffer
 from app.member_session import MemberCookies, MemberSession
 from app.members import MemberCall, MemberGateway
-from app.models import ArticlePage
+from app.models import ArticlePage, Discover
 from app.paths import Paths
 from app.seo import RobotsTxt, SitemapBuilder
 from app.views import PageRenderer
@@ -150,12 +150,24 @@ class SitePages:
 
     def home(self, request: Request) -> HTMLResponse:
         latest = self._client.articles(limit=self.HOME_SIZE)
-        return self._renderer.page(request, "home.html", {"articles": latest.items})
+        context = {"articles": latest.items, "picks": self._picks()}
+        return self._renderer.page(request, "home.html", context)
 
     def articles(self, request: Request, page: PageNumber = 1) -> HTMLResponse:
         result = self._page_of(page)
-        context = {"articles": result.items, "pager": Pager.of(result, page, self.LIST_SIZE)}
+        context = {
+            "articles": result.items,
+            "pager": Pager.of(result, page, self.LIST_SIZE),
+            "picks": self._picks(),
+        }
         return self._renderer.page(request, "articles.html", context)
+
+    def _picks(self) -> Discover | None:
+        """The week's picks; the page still renders without them if the call fails."""
+        try:
+            return self._client.discover()
+        except ApiUnavailableError:
+            return None
 
     def article(self, request: Request, slug: str, background: BackgroundTasks) -> HTMLResponse:
         article = self._client.article(slug)  # an invalid slug raises NotFoundError, no call

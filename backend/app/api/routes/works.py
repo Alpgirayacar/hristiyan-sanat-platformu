@@ -20,7 +20,7 @@ from app.api.schemas.works import (
 )
 from app.core.pagination import MAX_LIMIT, PageRequest
 from app.service.auth import Caller
-from app.service.works import WorkInput
+from app.service.works import ProfileInput, WorkInput
 
 router = APIRouter(tags=["works"])
 
@@ -30,6 +30,7 @@ Offset = Annotated[int, Query(ge=0)]
 
 def _creator(services: Services, caller: Caller) -> CreatorOut:
     author = services.works.profile(caller)
+    user = services.users.get(caller.user_id or 0)
     return CreatorOut(
         slug=author.slug,
         name=author.name,
@@ -38,6 +39,12 @@ def _creator(services: Services, caller: Caller) -> CreatorOut:
         fields=author.fields,
         is_trusted=author.is_trusted,
         allowed_kinds=services.works.allowed_kinds(caller),
+        email=user.email,
+        full_name=user.name,
+        pastor_name=author.pastor_name,
+        birth_date=author.birth_date,
+        city=author.city,
+        special_data_consent=author.special_data_consent_at is not None,
     )
 
 
@@ -59,7 +66,7 @@ def my_creator(services: Services, caller: CurrentCaller) -> CreatorOut:
 
 @router.put("/me/creator", response_model=CreatorOut)
 def update_my_creator(body: CreatorUpdate, services: Services, caller: CurrentCaller) -> CreatorOut:
-    services.works.update_profile(caller, list(body.fields), body.headline, body.bio)
+    services.works.update_profile(caller, ProfileInput(**body.model_dump()))
     return _creator(services, caller)
 
 
