@@ -3,14 +3,14 @@
 {% import "works/_names.html" as names %}
 {% from "_messages.html" import error_box %}
 {#- The writer sign-up form (design 3): yellow → orange sheet, teal labels. -#}
-{% block title %}Yazar kayıt formu{% endblock %}
+{% block title %}Üretici kayıt formu{% endblock %}
 {% block content %}
 {{ error_box(error) }}
 <form method="post" action="{{ url_for('works.save_profile') }}" class="writer-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="writer-head">
     <div class="writer-brand"><img src="{{ url_for('static', filename='logo-mark.png') }}" alt="" width="113" height="124"><span>CALMIH</span></div>
-    <div class="writer-tab">Yazar kayıt formu</div>
+    <div class="writer-tab">Üretici kayıt formu</div>
   </div>
 
   <div class="writer-rows">

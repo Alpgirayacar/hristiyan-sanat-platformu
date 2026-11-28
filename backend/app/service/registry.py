@@ -19,6 +19,7 @@ from app.integrations.identity import IdentityVerifier
 from app.integrations.storage import FileStorage
 from app.repositories.base import Database
 from app.repositories.unit_of_work import UnitOfWork
+from app.service.applications import CreatorApplicationService
 from app.service.articles import ArticleService
 from app.service.auth import AccessTokenService, AuthService
 from app.service.cloudflare import CloudflareHistorySync, CloudflareStatsService
@@ -107,6 +108,11 @@ class ServiceRegistry:
     @cached_property
     def works(self) -> WorkService:
         return WorkService(self.uow, self.articles, self._deps.slugs, self._deps.clock)
+
+    @cached_property
+    def applications(self) -> CreatorApplicationService:
+        d = self._deps
+        return CreatorApplicationService(self.uow, d.captcha, d.slugs, d.clock)
 
     @cached_property
     def contact(self) -> ContactService:

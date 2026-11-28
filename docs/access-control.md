@@ -110,7 +110,8 @@ Hard rules that always hold (✅, tested):
 | Google, panel (web) | ✅ code done · 🌐 needs a Google Cloud OAuth client | Authorization code + PKCE + state + nonce in the panel; the backend verifies the ID token's signature, issuer, audience, expiry and `email_verified`. |
 | Google, mobile | ✅ API ready · 🌐 needs mobile client ids | Same endpoint, `client: "mobile"`. |
 | Apple | 🗓️ verifier · 🌐 needs an Apple Developer account | Required by the App Store if the iOS app offers Google sign-in. |
-| Self sign-up (new members/creators) | 🗓️ | Today only addresses a superadmin added can sign in. The *logic* can be built and tested locally with the fake identity provider used in tests; only the real Google/Apple wiring waits for go-live. |
+| Creator application (spec 0008) | ✅ | Anyone fills the sign-up form on the site (`/uretici-ol`, `POST /creator-applications`, site key + captcha). An admin approves it in the panel ("Başvurular"): that opens an active creator account for the address with the form as its profile, so a Google sign-in with that address then works. Rejecting keeps the note; no e-mail is sent yet. |
+| Self sign-up (new members) | 🗓️ | Today only addresses a superadmin added, or an approved creator application, can sign in. The *logic* can be built and tested locally with the fake identity provider used in tests; only the real Google/Apple wiring waits for go-live. |
 | Member sign-in on the public site | 🗓️ needs a design decision (ADR) | The site would hold the member's session in a cookie and pass the member's token to the API. |
 
 ### 4.5 Developer sign-in (local only)
@@ -268,4 +269,5 @@ lawyer before go-live.
    next to the site key, or the site acting only as a proxy).
 2. Traffic data under Law 5651 versus "no IPs stored" (needs legal advice).
 3. Minimum age, and what we do for under-age users.
-4. Whether a member who opens the panel becomes a creator automatically, or must apply.
+4. ~~Whether a member who opens the panel becomes a creator automatically, or must apply.~~
+   Decided (spec 0008): creators apply on the site and an admin approves.

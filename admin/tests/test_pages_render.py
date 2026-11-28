@@ -40,6 +40,22 @@ MESSAGE = {
     "status": "new",
     "created_at": "2026-01-01T00:00:00Z",
 }
+APPLICATION = {
+    "id": 7,
+    "email": "a@example.com",
+    "display_name": "Yeni Sair",
+    "full_name": "Ayse Yilmaz",
+    "fields": ["poet"],
+    "bio": "Siirler.",
+    "pastor_name": "Peder",
+    "special_data_consent_at": "2026-01-01T00:00:00Z",
+    "birth_date": "1990-01-01",
+    "city": "Izmir",
+    "status": "pending",
+    "review_note": "",
+    "created_at": "2026-01-01T00:00:00Z",
+    "decided_at": None,
+}
 USER = {
     "id": 2,
     "email": "u@example.com",
@@ -67,6 +83,10 @@ def backend(api: respx.MockRouter) -> respx.MockRouter:
         return_value=ok(PAGE | {"items": [MESSAGE], "total": 1})
     )
     api.get(f"{API}/contact-messages/5").mock(return_value=ok(MESSAGE))
+    api.get(f"{API}/creator-applications").mock(
+        return_value=ok(PAGE | {"items": [APPLICATION], "total": 1})
+    )
+    api.get(f"{API}/creator-applications/7").mock(return_value=ok(APPLICATION))
     api.get(f"{API}/site-settings").mock(return_value=ok({"site_name": "X", "n": {"a": 1}}))
     api.get(f"{API}/redirects").mock(
         return_value=ok(
@@ -121,6 +141,8 @@ def backend(api: respx.MockRouter) -> respx.MockRouter:
         "/authors/ann/edit",
         "/messages",
         "/messages/5",
+        "/applications",
+        "/applications/7",
         "/settings",
         "/redirects",
         "/users",
@@ -182,3 +204,25 @@ def test_article_update_clears_cover_and_keeps_documents(
         {"file_id": "d2", "title": "Two"},
         {"file_id": "d1", "title": "One"},
     ]
+
+
+def test_approving_an_application_calls_the_backend(
+    signed_in: FlaskClient, backend: respx.MockRouter
+) -> None:
+    route = backend.post(f"{API}/creator-applications/7/approve").mock(
+        return_value=httpx.Response(200, json=APPLICATION | {"status": "approved"})
+    )
+    token = signed_in_csrf(signed_in)
+    response = signed_in.post("/applications/7/approve", data={"csrf_token": token})
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/applications")
+    assert route.called
+
+
+def test_rejecting_sends_the_note(signed_in: FlaskClient, backend: respx.MockRouter) -> None:
+    route = backend.post(f"{API}/creator-applications/7/reject").mock(
+        return_value=httpx.Response(200, json=APPLICATION | {"status": "rejected"})
+    )
+    token = signed_in_csrf(signed_in)
+    signed_in.post("/applications/7/reject", data={"csrf_token": token, "note": "Eksik"})
+    assert json.loads(route.calls.last.request.content) == {"note": "Eksik"}

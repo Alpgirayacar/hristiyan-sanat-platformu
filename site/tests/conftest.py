@@ -18,6 +18,7 @@ MEDIA_ORIGIN = "https://files.example.test"
 ARTICLES_URL = f"{API_URL}/api/v1/articles"
 REDIRECT_URL = f"{API_URL}/api/v1/redirects/resolve"
 CONTACT_URL = f"{API_URL}/api/v1/contact-messages"
+APPLICATIONS_URL = f"{API_URL}/api/v1/creator-applications"
 EVENTS_URL = f"{API_URL}/api/v1/analytics/events"
 DISCOVER_URL = f"{API_URL}/api/v1/discover"
 NO_PICKS = {"favorite": None, "top_creator": None, "top_image": None}

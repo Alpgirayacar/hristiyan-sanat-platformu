@@ -1,7 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 
+from app.core.pagination import Page, PageRequest
+from app.models.applications import APPLICATION_PENDING, CreatorApplication
 from app.models.users import ROLE_SUPERADMIN, AuditLog, AuthSession, RefreshToken, User
 from app.repositories.base import SqlRepository
 
@@ -58,3 +60,25 @@ class AuditLogRepository(SqlRepository[AuditLog]):
     def recent(self, limit: int) -> list[AuditLog]:
         query = select(AuditLog).order_by(AuditLog.at.desc(), AuditLog.id.desc()).limit(limit)
         return list(self.session.scalars(query))
+
+
+class CreatorApplicationRepository(SqlRepository[CreatorApplication]):
+    model = CreatorApplication
+
+    def search(self, status: str | None, page: PageRequest) -> Page[CreatorApplication]:
+        query = select(CreatorApplication)
+        if status is not None:
+            query = query.where(CreatorApplication.status == status)
+        # Waiting ones first, then the newest.
+        waiting = case((CreatorApplication.status == APPLICATION_PENDING, 0), else_=1)
+        order = (waiting, CreatorApplication.created_at.desc(), CreatorApplication.id.desc())
+        return self.paginate(query.order_by(*order), page)
+
+    def pending_for(self, email: str) -> CreatorApplication | None:
+        return self.get_by(email=email, status=APPLICATION_PENDING)
+
+    def count_from_since(self, email: str, since: datetime) -> int:
+        query = select(func.count()).where(
+            CreatorApplication.email == email, CreatorApplication.created_at >= since
+        )
+        return self.session.scalar(query) or 0

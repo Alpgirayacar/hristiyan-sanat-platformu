@@ -34,7 +34,9 @@ logger = logging.getLogger("site.insights")
 ISTANBUL = ZoneInfo("Europe/Istanbul")
 
 # The clicks that are counted; anything else sent to the beacon is dropped.
-CLICK_NAMES = frozenset({"nav", "audio_play", "document_download", "share", "contact_sent"})
+CLICK_NAMES = frozenset(
+    {"nav", "audio_play", "document_download", "share", "contact_sent", "signup_sent"}
+)
 
 
 class UserAgentClassifier:

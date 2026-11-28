@@ -1,5 +1,6 @@
 """SQLAlchemy models. Importing this package registers every table on `Base.metadata`."""
 
+from app.models.applications import CreatorApplication
 from app.models.base import STATUS_DRAFT, STATUS_PUBLISHED, STATUSES, Base, Entity
 from app.models.content import (
     Article,
@@ -36,6 +37,7 @@ __all__ = [
     "CloudflareDailyStat",
     "Comment",
     "ContactMessage",
+    "CreatorApplication",
     "CreatorField",
     "Entity",
     "FileAttachment",

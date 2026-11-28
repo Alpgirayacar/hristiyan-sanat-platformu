@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{#- The creator sign-up form (spec 0008, design 3): the whole page turns yellow → orange, the form
+    is the panel's writer form. Anyone may send it; an admin approves it in the panel. -#}
+{% block title %}Üretici ol{% endblock %}
+{% block description %}CALMIH'te eser paylaşmak için üretici kayıt formu.{% endblock %}
+{% block body_class %}page-signup{% endblock %}
+{% block head %}
+{% if turnstile_site_key and state != "sent" %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
+{% endblock %}
+{% set FIELD_NAMES = {
+  "writer": "Yazar (makale, düz yazı, dua)", "poet": "Şair", "storyteller": "Hikâye yazarı",
+  "musician": "Müzisyen (ilahi)", "illustrator": "Çizer / karikatürist", "witness": "Tanıklık paylaşan",
+} %}
+{% set MESSAGES = {
+  "invalid": "Lütfen kullanıcı adınızı ve geçerli bir e-posta adresi yazın.",
+  "fields_invalid": "Lütfen en az bir yazı türü seçin.",
+  "special_data_consent_required": "Pastör adı yazdıysanız açık rıza kutusunu işaretlemeniz gerekir.",
+  "birth_date_invalid": "Doğum tarihi geçerli değil.",
+  "accuracy_confirmation_required": "Lütfen bilgilerinizin doğruluğunu onaylayın.",
+  "name_required": "Lütfen kullanıcı adınızı yazın.",
+  "account_exists": "Bu e-posta adresiyle zaten bir hesap var. Panele giriş yapabilirsiniz.",
+  "application_pending": "Bu e-posta adresiyle gönderilmiş bir başvuru zaten inceleniyor.",
+  "captcha": "Doğrulama başarısız oldu. Lütfen tekrar deneyin.",
+  "too_many": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.",
+  "unavailable": "Başvurunuz şu anda gönderilemedi. Lütfen daha sonra tekrar deneyin.",
+} %}
+{% block main %}
+<section class="signup-page">
+{% if state == "sent" %}
+  <div class="writer-form writer-done" role="status" data-signup="sent">
+    <div class="writer-head">
+      <div class="writer-brand"><img src="{{ paths.static('logo-mark.png') }}" alt="" width="113" height="124"><span>CALMIH</span></div>
+      <div class="writer-tab">Üretici kayıt formu</div>
+    </div>
+    <h1>Başvurunuz alındı</h1>
+    <p>Teşekkür ederiz. Başvurunuz incelendikten sonra onaylanırsa, formda yazdığınız e-posta adresiyle Google ya da Apple üzerinden panele giriş yapıp eserlerinizi yükleyebilirsiniz.</p>
+    <p><a class="writer-button" href="{{ panel_url }}/login">Panele giriş</a> <a class="writer-link" href="{{ paths.HOME }}">Ana sayfaya dön</a></p>
+  </div>
+{% else %}
+<form method="post" action="{{ paths.CREATOR_SIGNUP }}" class="writer-form">
+  <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+  <div class="writer-head">
+    <div class="writer-brand"><img src="{{ paths.static('logo-mark.png') }}" alt="" width="113" height="124"><span>CALMIH</span></div>
+    <div class="writer-tab">Üretici kayıt formu</div>
+  </div>
+  <p class="writer-intro">Eserlerinizi CALMIH'te paylaşmak için formu doldurun. Başvurunuz onaylanınca bu e-posta adresiyle panele giriş yapabilirsiniz.</p>
+  {% if state != "form" %}<p class="writer-error" role="alert" data-code="{{ state }}">{{ MESSAGES.get(state, MESSAGES["unavailable"]) }}</p>{% endif %}
+
+  <div class="writer-rows">
+    <label class="writer-row" for="f-name"><span>Kullanıcı Adı</span>
+      <input type="text" id="f-name" name="display_name" value="{{ form.display_name or '' }}" maxlength="200" required autocomplete="nickname">
+    </label>
+    <div class="writer-row" role="group" aria-labelledby="types-label"><span id="types-label">Yazı Türü</span>
+      <div class="writer-choices">
+        {% for field in field_values %}
+        <label><input type="checkbox" name="fields" value="{{ field }}" {% if field in form.fields %}checked{% endif %}> {{ FIELD_NAMES[field] }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <label class="writer-row" for="f-pastor"><span>Pastör Adı</span>
+      <input type="text" id="f-pastor" name="pastor_name" value="{{ form.pastor_name or '' }}" maxlength="200">
+    </label>
+    <label class="writer-consent">
+      <input type="checkbox" name="special_data_consent" value="1" {% if form.special_data_consent %}checked{% endif %}>
+      <span>Pastör adımın, dini inancımı gösterebilecek özel nitelikli kişisel veri olarak <a href="{{ paths.PRIVACY }}" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>'nde belirtilen amaçla işlenmesine açık rıza veriyorum. (Pastör adı yazarsanız zorunludur.)</span>
+    </label>
+  </div>
+
+  <div class="writer-band">Kişisel Bilgiler</div>
+  <div class="writer-grid">
+    <div class="writer-rows">
+      <label class="writer-row" for="f-full"><span>Adı, Soyadı</span>
+        <input type="text" id="f-full" name="full_name" value="{{ form.full_name or '' }}" maxlength="200" autocomplete="name">
+      </label>
+      <label class="writer-row" for="f-birth"><span>Doğum Tarihi</span>
+        <input type="date" id="f-birth" name="birth_date" value="{{ form.birth_date or '' }}">
+      </label>
+      <label class="writer-row" for="f-city"><span>Yaşadığı Şehir</span>
+        <input type="text" id="f-city" name="city" value="{{ form.city or '' }}" maxlength="100">
+      </label>
+      <label class="writer-row" for="f-email"><span>Mail adres</span>
+        <input type="email" id="f-email" name="email" value="{{ form.email or '' }}" maxlength="254" required autocomplete="email" aria-describedby="email-hint">
+      </label>
+      <p class="writer-hint" id="email-hint">Panele giriş yaparken kullanacağınız Google ya da Apple adresi.</p>
+    </div>
+    <div class="writer-rows">
+      <label class="writer-row writer-bio" for="f-bio"><span>Kendinizi tanıtın</span>
+        <textarea id="f-bio" name="bio" rows="6" maxlength="5000">{{ form.bio or '' }}</textarea>
+      </label>
+      <label class="writer-consent">
+        <input type="checkbox" name="accuracy_confirmed" value="1" required>
+        <span>Bilgilerimin doğruluğundan sorumlu olduğumu onaylıyorum</span>
+      </label>
+    </div>
+  </div>
+  {# Honeypot: hidden from people by the hidden attribute; bots that fill every field are dropped. #}
+  <p hidden>
+    <label for="f-website">Web siteniz (boş bırakın)</label>
+    <input id="f-website" name="website" tabindex="-1" autocomplete="off">
+  </p>
+  <p class="writer-note">Pastör adı, doğum tarihi, şehir ve e-posta sitede gösterilmez. Sitede yalnızca kullanıcı adınız, yazı türleriniz ve tanıtım yazınız görünür.</p>
+  {% if turnstile_site_key %}<div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>{% endif %}
+  <div class="writer-actions">
+    <button type="submit" class="writer-button">Başvuruyu gönder</button>
+    <a class="writer-link" href="{{ panel_url }}/login">Zaten onaylandınız mı? Panele giriş</a>
+  </div>
+</form>
+{% endif %}
+</section>
+{% endblock %}

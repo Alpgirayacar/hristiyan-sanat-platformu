@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% import "_ui.html" as ui %}
+{% import "works/_names.html" as names %}
+{% set status_names = {"pending": "Bekliyor", "approved": "Onaylandı", "rejected": "Reddedildi"} %}
+{% block title %}Başvuru{% endblock %}
+{% block content %}
+{{ ui.header(application.display_name, url_for('applications.index'), "Başvurular") }}
+<section class="card message-view">
+  <dl class="message-facts">
+    <dt>Durum</dt><dd>{{ ui.badge(application.status, status_names) }}</dd>
+    <dt>Kullanıcı adı</dt><dd>{{ application.display_name }}</dd>
+    <dt>Yazı türü</dt><dd>{% for f in application.fields %}{{ names.FIELD_NAMES[f] }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    <dt>E-posta</dt><dd>{{ application.email }}</dd>
+    <dt>Adı, soyadı</dt><dd>{{ application.full_name or "—" }}</dd>
+    <dt>Doğum tarihi</dt><dd>{{ (application.birth_date | day) or "—" }}</dd>
+    <dt>Yaşadığı şehir</dt><dd>{{ application.city or "—" }}</dd>
+    <dt>Pastör adı</dt><dd>{% if application.pastor_name %}{{ application.pastor_name }} <span class="muted">(açık rıza: {{ application.special_data_consent_at | moment }})</span>{% else %}—{% endif %}</dd>
+    <dt>Gönderildi</dt><dd>{{ application.created_at | moment }}</dd>
+    {% if application.decided_at %}<dt>Karar</dt><dd>{{ application.decided_at | moment }}</dd>{% endif %}
+    {% if application.review_note %}<dt>Ret notu</dt><dd>{{ application.review_note }}</dd>{% endif %}
+  </dl>
+  {% if application.bio %}<pre class="message-body">{{ application.bio }}</pre>{% endif %}
+  <p class="hint">Pastör adı, doğum tarihi, şehir ve e-posta sitede gösterilmez.</p>
+</section>
+{% if application.status == "pending" %}
+<section class="card form-card">
+  <form method="post" action="{{ url_for('applications.approve', application_id=application.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>Onaylarsanız <strong>{{ application.email }}</strong> için bir üretici hesabı açılır ve formdaki bilgiler profiline aktarılır.</p>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Onayla ve hesabı aç</button></div>
+  </form>
+</section>
+<section class="card form-card">
+  <form method="post" action="{{ url_for('applications.reject', application_id=application.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="f-note">Ret notu (isteğe bağlı, panelde kalır)</label>
+      <textarea id="f-note" name="note" rows="3" maxlength="1000"></textarea>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-secondary">Reddet</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

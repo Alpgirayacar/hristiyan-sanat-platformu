@@ -197,6 +197,9 @@ legal advice, then an ADR in `docs/decisions/`.
 ---
 
 ## Smaller notes
+- Creator applications (spec 0008): rejected applications are kept with their private details.
+  Set a retention period (the KVKK text has a placeholder) and delete them on a schedule. The
+  applicant is not told the decision by e-mail yet (no mail service).
 - `site/app/member_session.py`: the cookie lives 30 days, but the backend session ends after
   `REFRESH_TOKEN_DAYS` (14). After that the cookie only causes a failed refresh. Align the two, or
   read the lifetime from the backend.

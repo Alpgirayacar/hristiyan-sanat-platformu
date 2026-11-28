@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% import "_ui.html" as ui %}
+{% import "works/_names.html" as names %}
+{% from "_pager.html" import pager %}
+{% set status_names = {"pending": "Bekliyor", "approved": "Onaylandı", "rejected": "Reddedildi"} %}
+{% block title %}Başvurular{% endblock %}
+{% block content %}
+{{ ui.header("Üretici başvuruları", note="Sitedeki \"Üretici ol\" formundan gelenler. Onaylanan kişi, formdaki e-postayla Google ile panele girer.") }}
+<form method="get" action="{{ url_for('applications.index') }}" class="filter-bar">
+  <div class="filter-group">
+    <label for="filter-status">Durum</label>
+    <select id="filter-status" name="status">
+      <option value="">Tümü</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ status_names[s] }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-secondary">Süz</button>
+</form>
+{% if page.items %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Kullanıcı adı</th><th>Yazı türü</th><th>E-posta</th><th>Gönderildi</th><th>Durum</th></tr></thead>
+    <tbody>
+      {% for a in page.items %}
+      <tr>
+        <td><a class="row-link" href="{{ url_for('applications.detail', application_id=a.id) }}">{{ a.display_name }}</a></td>
+        <td>{% for f in a.fields %}{{ names.FIELD_NAMES[f] }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ a.email }}</td>
+        <td class="col-date">{{ a.created_at | moment }}</td>
+        <td>{{ ui.badge(a.status, status_names) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager(page, 'applications.index', {"status": status}) }}
+{% else %}{{ ui.empty("Başvuru yok.") }}{% endif %}
+{% endblock %}

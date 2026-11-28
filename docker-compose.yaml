@@ -123,7 +123,7 @@ services:
       SITE_CLOUDFLARE_WEB_ANALYTICS_BEACON: ${CLOUDFLARE_WEB_ANALYTICS_BEACON:-false}
       # Local demo: the site's Google / Apple buttons sign in as a demo account (scripts.seed_demo).
       SITE_DEV_LOGIN: ${DEV_LOGIN:-false}
-      # "Yazar ol" sends creators to the panel.
+      # "Üretici ol" sends creators to the panel.
       SITE_PANEL_URL: ${ADMIN_PUBLIC_URL:-http://localhost:${ADMIN_HOST_PORT:-9090}}
       WATCHFILES_FORCE_POLLING: "true"
     volumes:

@@ -55,6 +55,10 @@ class ContactRejectedError(Exception):
         self.code = code
 
 
+class ApplicationRejectedError(ContactRejectedError):
+    """The API refused the creator application; `code` says why (account_exists, ...)."""
+
+
 class ApiClient:
     """Typed access to the backend. One instance per application; safe to share across threads."""
 
@@ -64,6 +68,7 @@ class ApiClient:
     TAGS = f"{V1}/tags"
     REDIRECT_RESOLVE = f"{V1}/redirects/resolve"
     CONTACT_MESSAGES = f"{V1}/contact-messages"
+    CREATOR_APPLICATIONS = f"{V1}/creator-applications"
     ANALYTICS_EVENTS = f"{V1}/analytics/events"
     DEV_ACCOUNTS = f"{V1}/auth/dev-accounts"
     DEV_LOGIN = f"{V1}/auth/dev-login"
@@ -169,6 +174,15 @@ class ApiClient:
         response = self._send("POST", self.CONTACT_MESSAGES, json=payload)
         if 400 <= response.status_code < 500:
             raise ContactRejectedError(response.status_code, self._code(response))
+        self._check(response)
+
+    def send_creator_application(
+        self, form: dict[str, object], *, captcha_token: str, remote_ip: str | None
+    ) -> None:
+        payload = form | {"captcha_token": captcha_token, "remote_ip": remote_ip}
+        response = self._send("POST", self.CREATOR_APPLICATIONS, json=payload)
+        if 400 <= response.status_code < 500:
+            raise ApplicationRejectedError(response.status_code, self._code(response))
         self._check(response)
 
     # --- members (local dev login for now; Google and Apple come later) --------------------

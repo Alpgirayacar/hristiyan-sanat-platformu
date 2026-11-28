@@ -18,6 +18,7 @@ from app.google_oauth import GoogleOAuthClient
 from app.security import LoginGuard, SecurityHeaders, StaffGuard, safe_next_path
 from app.session_store import TokenStore
 from app.views import (
+    applications,
     articles,
     auth,
     dashboard,
@@ -76,6 +77,7 @@ class PanelApp:
             articles.blueprint,
             *(area.blueprint for area in taxonomy.AREAS),
             messages.blueprint,
+            applications.blueprint,
             site_settings.blueprint,
             redirects.blueprint,
             users.blueprint,

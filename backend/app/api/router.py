@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps import authorize
-from app.api.routes import articles, auth, files, site, social, taxonomy, works
+from app.api.routes import applications, articles, auth, files, site, social, taxonomy, works
 
 API_PREFIX = "/api"
 API_V1_PREFIX = f"{API_PREFIX}/v1"
@@ -17,3 +17,4 @@ router.include_router(taxonomy.router)
 router.include_router(articles.router)
 router.include_router(works.router)
 router.include_router(social.router)
+router.include_router(applications.router)

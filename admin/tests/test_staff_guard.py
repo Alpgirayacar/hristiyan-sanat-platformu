@@ -16,6 +16,7 @@ STAFF_PAGES = (
     "/categories",
     "/authors",
     "/messages",
+    "/applications",
     "/settings",
     "/redirects",
     "/users",

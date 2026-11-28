@@ -12,6 +12,8 @@ class Paths:
     TAG = "/tags/{slug}"
     SEARCH = "/search"
     CONTACT = "/contact"
+    # The creator sign-up form (spec 0008).
+    CREATOR_SIGNUP = "/uretici-ol"
     BEACON = "/e"
     HEALTH = "/healthz"
     ROBOTS = "/robots.txt"

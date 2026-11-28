@@ -64,6 +64,7 @@ def test_shell_shows_brand_user_and_role_menu(client: FlaskClient) -> None:
     assert 'href="/articles"' in html
     assert 'href="/users"' not in html  # superadmin only
     assert 'href="/messages"' not in html  # admin and above
+    assert 'href="/applications"' not in html  # admin and above
 
 
 def test_current_section_is_marked(signed_in: FlaskClient, api: respx.MockRouter) -> None:

@@ -438,6 +438,30 @@ main { display: block; }
 .account-list button:hover { background: #fff; }
 .form-note { font-size: 14px; color: var(--teal-dark); }
 
+/* Form fields (contact) */
+.site-form { display: grid; gap: 18px; margin: 24px 0 20px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-field { display: grid; gap: 6px; }
+.form-field label { font-weight: 700; font-size: 15px; }
+.form-field .optional { font-weight: 400; color: var(--muted); }
+.form-field input, .form-field textarea {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #faf8fc;
+  color: var(--ink);
+}
+.form-field textarea { resize: vertical; min-height: 160px; }
+.form-field input:focus, .form-field textarea:focus { border-color: var(--purple); background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(142, 77, 255, 0.18); }
+.form-submit { justify-self: start; padding: 14px 36px; cursor: pointer; }
+.form-message { padding: 12px 16px; border-radius: 12px; font-weight: 600; }
+.form-error { background: #fff0f0; color: #a3202a; }
+.form-success { background: #f2ecff; color: var(--purple); }
+@media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
 /* --- KVKK and other long text ---------------------------------------------------------------- */
 
 .prose-page { max-width: 900px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 64px; }
@@ -518,7 +542,7 @@ body { background: var(--hero) fixed; min-height: 100vh; }
 }
 .page-wrap.prose-page { padding: 28px clamp(16px, 4vw, 32px) 40px; }
 .form-sheet { max-width: 760px; }
-.page-form { background: none; }
+.page-form { background: var(--hero) fixed; }
 .form-sheet .tab, .provider { background: var(--hero); }
 .provider:hover { background: var(--purple); }
 .form-sheet h1, .form-sheet p, .form-note { color: var(--ink); }
@@ -654,4 +678,77 @@ footer, .page-home footer { color: var(--cream); border-top-color: rgba(236, 223
   .pin .player .player-skip { width: 36px; height: 36px; }
   .pin .player .player-speed { min-width: 40px; height: 32px; font-size: 12px; }
   .kindbar .chips a { flex: 0 0 auto; }
+}
+
+/* --- creator sign-up (spec 0008, design 3) -----------------------------------------------------
+   "Üretici ol" turns the whole page yellow → orange; the form is the panel's writer form. */
+body.page-signup { background: linear-gradient(90deg, var(--yellow) 0%, var(--yellow) 52%, var(--orange) 100%); }
+.page-signup .site-header { border-bottom-color: rgba(10, 107, 124, 0.45); }
+.page-signup .brand, .page-signup .site-nav a, .page-signup .member, .page-signup .member a,
+.page-signup .member button, .page-signup footer, .page-signup footer a { color: var(--teal-dark); }
+.page-signup .brand img { filter: none; }
+.page-signup .member-link { border-color: var(--teal-dark); color: var(--teal-dark); }
+.page-signup .member-link:hover { background: var(--teal-dark); color: #fff; }
+.page-signup .site-nav a:hover { background: rgba(255, 255, 255, 0.4); }
+.page-signup footer { border-top-color: rgba(10, 107, 124, 0.35); }
+
+.signup-page { max-width: 1140px; margin: 0 auto; padding: 28px clamp(12px, 3vw, 20px) 56px; }
+.writer-form {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(10, 107, 124, 0.25);
+  border-radius: 16px;
+  padding: 32px clamp(16px, 4vw, 48px) 28px;
+  color: var(--teal-dark);
+  box-shadow: 0 16px 40px rgba(120, 60, 0, 0.12);
+}
+.writer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.writer-brand { display: flex; align-items: center; gap: 16px; font-size: clamp(36px, 5vw, 60px); color: #111; letter-spacing: 0.02em; }
+.writer-brand img { height: clamp(64px, 8vw, 104px); width: auto; }
+.writer-tab { background: var(--teal); color: #fff; padding: 8px 26px; border-radius: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.writer-intro { margin: 0 0 18px; font-weight: 600; }
+.writer-error { background: rgba(255, 255, 255, 0.75); color: #a3202a; border-left: 4px solid #a3202a; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin: 0 0 18px; }
+.writer-band { background: var(--teal); color: #fff; text-align: center; padding: 10px; border-radius: 10px; font-weight: 700; margin: 28px 0 0; }
+.writer-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.writer-grid > .writer-rows + .writer-rows { border-left: 1px solid var(--teal); padding-left: 12px; }
+.writer-rows { display: grid; align-content: start; }
+.writer-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--teal);
+  font-weight: 600;
+}
+.writer-rows > .writer-row:first-child { border-top: 1px solid var(--teal); }
+.writer-row input[type="text"], .writer-row input[type="email"], .writer-row input[type="date"], .writer-row textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+}
+.writer-row input:focus, .writer-row textarea:focus { outline: 2px solid var(--teal); background: rgba(255, 255, 255, 0.85); }
+.writer-bio { grid-template-columns: 1fr; align-items: start; }
+.writer-choices { display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 400; }
+.writer-choices label { display: inline-flex; gap: 6px; align-items: center; }
+.writer-choices input { accent-color: var(--teal); }
+.writer-consent { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--teal); font-weight: 600; }
+.writer-consent input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex: none; }
+.writer-consent a { color: inherit; }
+.writer-hint { font-size: 13px; margin: 6px 0 0; }
+.writer-note { font-size: 14px; margin: 14px 0 0; }
+.writer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; }
+.writer-button { display: inline-block; background: var(--teal); color: #fff; border: 0; border-radius: 10px; padding: 12px 28px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.writer-button:hover { background: var(--teal-dark); }
+.writer-link { color: var(--teal-dark); font-weight: 600; }
+.writer-done h1 { color: var(--teal-dark); font-size: 30px; margin: 8px 0; }
+@media (max-width: 760px) {
+  .writer-grid { grid-template-columns: 1fr; }
+  .writer-grid > .writer-rows + .writer-rows { border-left: 0; padding-left: 0; }
+  .writer-row { grid-template-columns: 1fr; gap: 6px; }
 }

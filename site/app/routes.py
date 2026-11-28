@@ -3,6 +3,7 @@
 import json
 import logging
 from dataclasses import dataclass
+from datetime import date
 from typing import Annotated, Any, ClassVar
 
 from fastapi import APIRouter, BackgroundTasks, Form, Query, Request
@@ -12,6 +13,7 @@ from app.api_client import (
     SEARCH_MAX_LENGTH,
     ApiClient,
     ApiUnavailableError,
+    ApplicationRejectedError,
     ContactRejectedError,
     NotFoundError,
 )
@@ -86,6 +88,66 @@ class ContactForm:
         return all(len(values[field]) <= limit for field, limit in self.LIMITS.items())
 
 
+class SignupForm:
+    """The creator sign-up form (spec 0008), checked lightly here; the backend checks it fully."""
+
+    FIELDS = ("writer", "poet", "storyteller", "musician", "illustrator", "witness")
+    TEXT_LIMITS: ClassVar[dict[str, int]] = {
+        "display_name": 200,
+        "email": 254,
+        "full_name": 200,
+        "pastor_name": 200,
+        "city": 100,
+        "bio": 5000,
+    }
+
+    def __init__(self, text: dict[str, str], fields: list[str], boxes: set[str]) -> None:
+        self.text = {name: text.get(name, "").strip() for name in self.TEXT_LIMITS}
+        self.birth_date = text.get("birth_date", "").strip()
+        self.fields = [field for field in self.FIELDS if field in fields]
+        self.special_data_consent = "special_data_consent" in boxes
+        self.accuracy_confirmed = "accuracy_confirmed" in boxes
+
+    def values(self) -> dict[str, Any]:
+        """What the template shows again after an error."""
+        return self.text | {
+            "birth_date": self.birth_date,
+            "fields": self.fields,
+            "special_data_consent": self.special_data_consent,
+        }
+
+    def problem(self) -> str | None:
+        """The first thing the backend would refuse, as its error code; None when it looks fine."""
+        if not self.text["display_name"] or "@" not in self.text["email"]:
+            return "invalid"
+        if any(len(self.text[name]) > limit for name, limit in self.TEXT_LIMITS.items()):
+            return "invalid"
+        if not self.fields:
+            return "fields_invalid"
+        if self.text["pastor_name"] and not self.special_data_consent:
+            return "special_data_consent_required"
+        if self.birth_date and self._birth() is None:
+            return "birth_date_invalid"
+        if not self.accuracy_confirmed:
+            return "accuracy_confirmation_required"
+        return None
+
+    def payload(self) -> dict[str, object]:
+        birth = self._birth()
+        return self.text | {
+            "fields": self.fields,
+            "special_data_consent": self.special_data_consent,
+            "accuracy_confirmed": self.accuracy_confirmed,
+            "birth_date": birth.isoformat() if birth else None,
+        }
+
+    def _birth(self) -> date | None:
+        try:
+            return date.fromisoformat(self.birth_date) if self.birth_date else None
+        except ValueError:
+            return None
+
+
 class SitePages:
     HOME_SIZE = 10
     LIST_SIZE = 20
@@ -136,6 +198,12 @@ class SitePages:
         )
         router.add_api_route(
             Paths.CONTACT, self.contact_submit, methods=["POST"], response_class=HTMLResponse
+        )
+        router.add_api_route(
+            Paths.CREATOR_SIGNUP, self.signup_form, methods=["GET"], response_class=HTMLResponse
+        )
+        router.add_api_route(
+            Paths.CREATOR_SIGNUP, self.signup_submit, methods=["POST"], response_class=HTMLResponse
         )
         router.add_api_route(
             Paths.PRIVACY, self.privacy, methods=["GET"], response_class=HTMLResponse
@@ -446,6 +514,99 @@ class SitePages:
             token or "",
             max_age=CsrfTokens.MAX_AGE_SECONDS,
             path=Paths.CONTACT,
+            secure=self._settings.secure_cookies,
+            httponly=True,
+            samesite="strict",
+        )
+        response.headers["cache-control"] = "no-store"
+        return response
+
+    # --- creator sign-up (spec 0008) ---------------------------------------------------------
+
+    def signup_form(self, request: Request) -> HTMLResponse:
+        return self._signup_page(request, state="form")
+
+    def signup_submit(
+        self,
+        request: Request,
+        display_name: FormText = "",
+        email: FormText = "",
+        fields: Annotated[list[str], Form(max_length=6)] = [],  # noqa: B006 (FastAPI default)
+        pastor_name: FormText = "",
+        special_data_consent: FormText = "",
+        full_name: FormText = "",
+        birth_date: FormText = "",
+        city: FormText = "",
+        bio: FormText = "",
+        accuracy_confirmed: FormText = "",
+        website: FormText = "",  # honeypot: hidden from people, filled in by bots
+        csrf_token: FormText = "",
+        captcha: Annotated[str, Form(alias="cf-turnstile-response", max_length=4096)] = "",
+    ) -> HTMLResponse:
+        if not self._csrf.verify(request.cookies.get(CsrfTokens.COOKIE_NAME), csrf_token):
+            return self._renderer.error(request, 403)
+        text = {
+            "display_name": display_name,
+            "email": email,
+            "pastor_name": pastor_name,
+            "full_name": full_name,
+            "birth_date": birth_date,
+            "city": city,
+            "bio": bio,
+        }
+        boxes = {
+            name
+            for name, value in (
+                ("special_data_consent", special_data_consent),
+                ("accuracy_confirmed", accuracy_confirmed),
+            )
+            if value
+        }
+        form = SignupForm(text, fields, boxes)
+        if website.strip():
+            logger.info("sign-up honeypot filled; application dropped")
+            return self._signup_page(request, state="sent")
+        problem = form.problem()
+        if problem is not None:
+            return self._signup_page(request, state=problem, form=form, status=400)
+        try:
+            self._client.send_creator_application(
+                form.payload(), captcha_token=captcha, remote_ip=self._ip(request) or None
+            )
+        except ApplicationRejectedError as exc:
+            state = {"captcha_failed": "captcha"}.get(exc.code, exc.code)
+            if exc.status == 429:
+                state = "too_many"
+            return self._signup_page(request, state=state, form=form, status=exc.status)
+        except ApiUnavailableError:
+            return self._signup_page(request, state="unavailable", form=form, status=503)
+        self._record_click(request, "signup_sent")
+        return self._signup_page(request, state="sent")
+
+    def _signup_page(
+        self,
+        request: Request,
+        *,
+        state: str,
+        form: SignupForm | None = None,
+        status: int = 200,
+    ) -> HTMLResponse:
+        token = request.cookies.get(CsrfTokens.COOKIE_NAME)
+        if not self._csrf.is_valid(token):
+            token = self._csrf.issue()
+        context = {
+            "state": state,
+            "form": form.values() if form else {"fields": []},
+            "field_values": SignupForm.FIELDS,
+            "csrf_field": CsrfTokens.FIELD_NAME,
+            "csrf_token": token,
+        }
+        response = self._renderer.page(request, "creator_signup.html", context, status=status)
+        response.set_cookie(
+            CsrfTokens.COOKIE_NAME,
+            token or "",
+            max_age=CsrfTokens.MAX_AGE_SECONDS,
+            path=Paths.CREATOR_SIGNUP,
             secure=self._settings.secure_cookies,
             httponly=True,
             samesite="strict",

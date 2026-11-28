@@ -132,6 +132,7 @@ class BackendClient:
         self.authors = TaxonomyApi(self, "authors")
         self.files = FilesApi(self)
         self.messages = MessagesApi(self)
+        self.applications = ApplicationsApi(self)
         self.site_settings = SiteSettingsApi(self)
         self.redirects = RedirectsApi(self)
         self.users = UsersApi(self)
@@ -402,6 +403,30 @@ class MessagesApi(ResourceApi):
 
     def delete(self, message_id: int) -> None:
         self._client.json("DELETE", f"/contact-messages/{message_id}")
+
+
+class ApplicationsApi(ResourceApi):
+    """Creator applications from the site's sign-up form (spec 0008)."""
+
+    PATH = "/creator-applications"
+
+    def list(self, *, status: str | None = None, limit: int = 20, offset: int = 0) -> Page:
+        params = {"status": status, "limit": limit, "offset": offset}
+        return Page.from_json(self._client.json("GET", self.PATH, params=params))
+
+    def get(self, application_id: int) -> Json:
+        result: Json = self._client.json("GET", f"{self.PATH}/{application_id}")
+        return result
+
+    def approve(self, application_id: int) -> Json:
+        result: Json = self._client.json("POST", f"{self.PATH}/{application_id}/approve")
+        return result
+
+    def reject(self, application_id: int, note: str) -> Json:
+        result: Json = self._client.json(
+            "POST", f"{self.PATH}/{application_id}/reject", json={"note": note}
+        )
+        return result
 
 
 class SiteSettingsApi(ResourceApi):

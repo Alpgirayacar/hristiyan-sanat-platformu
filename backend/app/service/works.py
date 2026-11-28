@@ -78,6 +78,23 @@ class ProfileInput:
     city: str | None = None
 
 
+def check_signup_rules(data: ProfileInput, today: date) -> list[str]:
+    """The writer sign-up form's rules, shared by the panel profile and the site application
+    (spec 0008). Returns the fields, sorted and without repeats."""
+    if not data.accuracy_confirmed:
+        raise RuleViolationError("accuracy_confirmation_required")
+    unique = sorted(set(data.fields))
+    if not unique or any(field not in CREATOR_FIELDS for field in unique):
+        raise RuleViolationError("fields_invalid")
+    if (data.pastor_name or "").strip() and not data.special_data_consent:
+        raise RuleViolationError("special_data_consent_required")
+    if data.birth_date is not None and not (date(1900, 1, 1) <= data.birth_date <= today):
+        raise RuleViolationError("birth_date_invalid")
+    if data.display_name is not None and not data.display_name.strip():
+        raise RuleViolationError("name_required")
+    return unique
+
+
 @dataclass(frozen=True)
 class WorkInput:
     kind: str
@@ -125,18 +142,9 @@ class WorkService:
     def update_profile(self, caller: Caller, data: ProfileInput) -> Author:
         """The writer sign-up form. The pastor's name needs explicit consent (KVKK art. 6);
         clearing the name withdraws the consent."""
-        if not data.accuracy_confirmed:
-            raise RuleViolationError("accuracy_confirmation_required")
+        unique = check_signup_rules(data, self._clock.now().date())
         author = self.profile(caller)
-        unique = sorted(set(data.fields))
-        if not unique or any(field not in CREATOR_FIELDS for field in unique):
-            raise RuleViolationError("fields_invalid")
         pastor_name = (data.pastor_name or "").strip()
-        if pastor_name and not data.special_data_consent:
-            raise RuleViolationError("special_data_consent_required")
-        today = self._clock.now().date()
-        if data.birth_date is not None and not (date(1900, 1, 1) <= data.birth_date <= today):
-            raise RuleViolationError("birth_date_invalid")
         author.field_links = [CreatorField(author_id=author.id, field=f) for f in unique]
         if data.display_name is not None:
             if not data.display_name.strip():

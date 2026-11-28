@@ -33,6 +33,7 @@ from app.repositories.users import (
     AdminUserRepository,
     AuditLogRepository,
     AuthSessionRepository,
+    CreatorApplicationRepository,
     RefreshTokenRepository,
 )
 
@@ -60,6 +61,7 @@ class UnitOfWork:
         self.saves = WorkSaveRepository(self.session)
         self.follows = FollowRepository(self.session)
         self.notifications = NotificationRepository(self.session)
+        self.creator_applications = CreatorApplicationRepository(self.session)
 
     def commit(self) -> None:
         self.session.commit()

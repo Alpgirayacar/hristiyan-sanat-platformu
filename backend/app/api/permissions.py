@@ -37,6 +37,8 @@ RULES: dict[tuple[str, str], str] = {
     ("GET", "/discover"): SITE,
     ("GET", "/redirects/resolve"): SITE,
     ("POST", "/contact-messages"): SITE,
+    # The creator sign-up form (spec 0008): no account yet, captcha-checked.
+    ("POST", "/creator-applications"): SITE,
     ("POST", "/analytics/events"): SITE,
     # Content (editors and up).
     ("POST", "/articles"): EDITOR,
@@ -90,6 +92,11 @@ RULES: dict[tuple[str, str], str] = {
     ("GET", "/contact-messages/{message_id}"): ADMIN,
     ("PATCH", "/contact-messages/{message_id}"): ADMIN,
     ("DELETE", "/contact-messages/{message_id}"): ADMIN,
+    # Creator applications: approving opens an account, so admins and up (spec 0008).
+    ("GET", "/creator-applications"): ADMIN,
+    ("GET", "/creator-applications/{application_id}"): ADMIN,
+    ("POST", "/creator-applications/{application_id}/approve"): ADMIN,
+    ("POST", "/creator-applications/{application_id}/reject"): ADMIN,
     ("PUT", "/site-settings/{key}"): ADMIN,
     ("DELETE", "/site-settings/{key}"): ADMIN,
     ("GET", "/redirects"): ADMIN,
