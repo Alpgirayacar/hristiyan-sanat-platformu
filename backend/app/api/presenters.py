@@ -69,6 +69,7 @@ class Presenter:
             "kind": article.kind,
             "published_at": article.published_at,
             "view_count": article.view_count,
+            "like_count": article.like_count,
             "category": self.category(article.category),
             "tags": [self.tag(t) for t in article.tags],
             "authors": [self.author(a) for a in article.authors],

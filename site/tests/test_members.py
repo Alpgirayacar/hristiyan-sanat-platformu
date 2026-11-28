@@ -101,8 +101,9 @@ def test_dev_login_is_refused_on_an_https_address() -> None:
 
 def test_a_tampered_member_cookie_is_ignored() -> None:
     cookies = MemberCookies(b"test-salt-0123456789abcdef")
-    value = cookies.issue(MemberSession("Ali", "member", "a" * 40, "r" * 40))
-    assert cookies.read(value) == MemberSession("Ali", "member", "a" * 40, "r" * 40)
+    session = MemberSession("Ali", "member", "a" * 40, "r" * 40)
+    value = cookies.issue(session)
+    assert cookies.read(value) == session
     body, signature = value.split(".")
     forged = MemberCookies(b"another-secret-0123456789").issue(
         MemberSession("Ali", "superadmin", "a" * 40, "r" * 40)

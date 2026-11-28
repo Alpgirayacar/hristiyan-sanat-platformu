@@ -152,6 +152,7 @@ class ArticleItem(OutputModel):
     kind: str
     published_at: datetime | None
     view_count: int
+    like_count: int
     category: CategoryOut | None
     tags: list[TagOut]
     authors: list[AuthorOut]

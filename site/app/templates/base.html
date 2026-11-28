@@ -26,6 +26,7 @@
     </nav>
     <div class="member">
       {% if member %}
+      <a href="{{ paths.SAVED }}" data-click="nav">Kaydettiklerim</a>
       <span>{{ member.name }}</span>
       <form method="post" action="{{ paths.LOGOUT }}">
         <input type="hidden" name="logout_token" value="{{ logout_token }}">

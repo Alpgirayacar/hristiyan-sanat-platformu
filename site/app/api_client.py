@@ -22,6 +22,7 @@ from app.models import (
     Redirect,
     Tag,
     TokenPair,
+    WorkState,
 )
 
 logger = logging.getLogger("site.api")
@@ -38,6 +39,10 @@ class ApiUnavailableError(Exception):
 
 class NotFoundError(Exception):
     """No published item with that key (unknown, not published, or an invalid slug)."""
+
+
+class MemberAuthError(Exception):
+    """The backend answered 401 to a member call: the access (or refresh) token is not valid."""
 
 
 class ContactRejectedError(Exception):
@@ -63,6 +68,12 @@ class ApiClient:
     DEV_LOGIN = f"{V1}/auth/dev-login"
     ME = f"{V1}/auth/me"
     LOGOUT = f"{V1}/auth/logout"
+    REFRESH = f"{V1}/auth/refresh"
+    WORKS = f"{V1}/works"
+    CREATORS = f"{V1}/creators"
+    WORK_STATE = f"{V1}/me/work-state"
+    SAVED = f"{V1}/me/saved"
+    REACTIONS = frozenset({"like", "save"})
     MAX_LIMIT = 100
 
     def __init__(
@@ -173,6 +184,41 @@ class ApiClient:
 
     def logout(self, refresh_token: str) -> None:
         self._post(self.LOGOUT, {"refresh_token": refresh_token})
+
+    def refresh(self, refresh_token: str) -> TokenPair:
+        response = self._send("POST", self.REFRESH, json={"refresh_token": refresh_token})
+        if response.status_code in (401, 403):
+            raise MemberAuthError("refresh refused")
+        self._check(response)
+        return self._parse(TokenPair, self._json(response))
+
+    def work_state(self, access_token: str, slug: str) -> WorkState:
+        path = f"{self.WORK_STATE}/{self.checked_slug(slug)}"
+        return self._parse(WorkState, self._member("GET", path, access_token))
+
+    def react(self, access_token: str, slug: str, reaction: str, on: bool) -> WorkState:
+        if reaction not in self.REACTIONS:
+            raise ValueError(reaction)
+        path = f"{self.WORKS}/{self.checked_slug(slug)}/{reaction}"
+        return self._parse(WorkState, self._member("PUT" if on else "DELETE", path, access_token))
+
+    def follow(self, access_token: str, creator_slug: str, on: bool) -> None:
+        path = f"{self.CREATORS}/{self.checked_slug(creator_slug)}/follow"
+        self._member("PUT" if on else "DELETE", path, access_token)
+
+    def saved(self, access_token: str, *, limit: int = 20, offset: int = 0) -> ArticlePage:
+        params = {"limit": max(1, min(limit, self.MAX_LIMIT)), "offset": max(0, offset)}
+        return self._parse(
+            ArticlePage, self._member("GET", self.SAVED, access_token, params=params)
+        )
+
+    def _member(self, method: str, path: str, access_token: str, **kwargs: Any) -> Any:
+        headers = {"Authorization": f"Bearer {access_token}"}
+        response = self._send(method, path, headers=headers, **kwargs)
+        if response.status_code == 401:
+            raise MemberAuthError(path)
+        self._check(response)
+        return self._json(response)
 
     def send_events(self, events: list[AnalyticsEvent]) -> None:
         self._post(self.ANALYTICS_EVENTS, {"events": [e.model_dump(mode="json") for e in events]})

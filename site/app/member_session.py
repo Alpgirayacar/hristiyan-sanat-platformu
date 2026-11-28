@@ -5,8 +5,10 @@ The cookie holds the backend tokens (access + refresh), the member's name and ro
 keys) stops a browser from editing it; HttpOnly keeps page scripts away from the tokens. The site
 never trusts the role for a decision: the backend checks every token on every call.
 
-Logging out is a POST protected by a session-bound token: HMAC(key, cookie value). Another site
-cannot read the cookie, so it cannot build the token.
+A member's forms (like, save, follow, logout) carry a session-bound token: HMAC(key, form_key).
+`form_key` is random, made at sign-in and kept when the tokens are refreshed, so a page rendered
+just before a silent refresh still posts a valid token. Another site cannot read the cookie, so it
+cannot build the token.
 """
 
 import base64
@@ -14,7 +16,8 @@ import binascii
 import hashlib
 import hmac
 import json
-from dataclasses import asdict, dataclass
+import secrets
+from dataclasses import asdict, dataclass, field
 
 MAX_COOKIE_LENGTH = 3800
 
@@ -25,6 +28,8 @@ class MemberSession:
     role: str
     access_token: str
     refresh_token: str
+    # Random per sign-in; the forms' CSRF token is derived from it (survives a token refresh).
+    form_key: str = field(default_factory=lambda: secrets.token_urlsafe(24))
 
 
 class MemberCookies:
@@ -60,17 +65,23 @@ class MemberCookies:
                 role=str(data["role"]),
                 access_token=str(data["access_token"]),
                 refresh_token=str(data["refresh_token"]),
+                form_key=str(data["form_key"]),
             )
         except binascii.Error, ValueError, KeyError, TypeError:
             return None
 
     def logout_token(self, value: str) -> str:
-        return hmac.new(self._logout_key, value.encode(), hashlib.sha256).hexdigest()
+        """The forms' token for the session in this cookie value ("" when it is not valid)."""
+        session = self.read(value)
+        if session is None or not session.form_key:
+            return ""
+        return hmac.new(self._logout_key, session.form_key.encode(), hashlib.sha256).hexdigest()
 
     def logout_allowed(self, value: str | None, token: str | None) -> bool:
         if not value or not token:
             return False
-        return hmac.compare_digest(token.encode(), self.logout_token(value).encode())
+        expected = self.logout_token(value)
+        return bool(expected) and hmac.compare_digest(token.encode(), expected.encode())
 
     def _sign(self, body: str) -> str:
         return hmac.new(self._key, body.encode(), hashlib.sha256).hexdigest()

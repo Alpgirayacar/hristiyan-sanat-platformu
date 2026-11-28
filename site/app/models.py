@@ -54,6 +54,7 @@ class ArticleItem(ApiModel):
     kind: str = "article"
     published_at: datetime | None = None
     view_count: int = 0
+    like_count: int = 0
     category: Category | None = None
     tags: list[Tag] = []
     authors: list[Author] = []
@@ -115,3 +116,13 @@ class Me(ApiModel):
     email: str
     name: str
     role: str
+
+
+class WorkState(ApiModel):
+    """What the signed-in member did on one work."""
+
+    liked: bool
+    saved: bool
+    like_count: int
+    # Slugs of the work's creators the member follows.
+    following: list[str] = []

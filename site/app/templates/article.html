@@ -14,6 +14,33 @@
     {% if article.category %}<p>Kategori: <a href="{{ paths.category(article.category.slug) }}">{{ article.category.name }}</a></p>{% endif %}
   </header>
 
+  <section aria-label="Etkileşim" class="reactions">
+    <p>{{ article.like_count }} beğeni</p>
+    {% if member and state %}
+    <form method="post" action="{{ paths.article_like(article.slug) }}">
+      <input type="hidden" name="member_token" value="{{ logout_token }}">
+      <input type="hidden" name="on" value="{{ '0' if state.liked else '1' }}">
+      <button type="submit" aria-pressed="{{ 'true' if state.liked else 'false' }}">{{ "Beğendin" if state.liked else "Beğen" }} ({{ state.like_count }})</button>
+    </form>
+    <form method="post" action="{{ paths.article_save(article.slug) }}">
+      <input type="hidden" name="member_token" value="{{ logout_token }}">
+      <input type="hidden" name="on" value="{{ '0' if state.saved else '1' }}">
+      <button type="submit" aria-pressed="{{ 'true' if state.saved else 'false' }}">{{ "Kaydedildi" if state.saved else "Kaydet" }}</button>
+    </form>
+    {% for author in article.authors %}
+    {% set following = author.slug in state.following %}
+    <form method="post" action="{{ paths.creator_follow(author.slug) }}">
+      <input type="hidden" name="member_token" value="{{ logout_token }}">
+      <input type="hidden" name="on" value="{{ '0' if following else '1' }}">
+      <input type="hidden" name="back" value="{{ article.slug }}">
+      <button type="submit" aria-pressed="{{ 'true' if following else 'false' }}">{{ author.name }}: {{ "Takip ediliyor" if following else "Takip et" }}</button>
+    </form>
+    {% endfor %}
+    {% elif not member %}
+    <p><a href="{{ paths.LOGIN }}">Beğenmek, kaydetmek ve takip etmek için giriş yap</a></p>
+    {% endif %}
+  </section>
+
   {% if article.cover %}
   <figure>
     <img src="{{ article.cover.url }}" alt=""{% if article.cover.width %} width="{{ article.cover.width }}" height="{{ article.cover.height }}"{% endif %}>

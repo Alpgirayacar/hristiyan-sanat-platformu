@@ -23,6 +23,12 @@ from app.repositories.site import (
     SiteEventRepository,
     SiteSettingRepository,
 )
+from app.repositories.social import (
+    FollowRepository,
+    NotificationRepository,
+    WorkLikeRepository,
+    WorkSaveRepository,
+)
 from app.repositories.users import (
     AdminUserRepository,
     AuditLogRepository,
@@ -50,6 +56,10 @@ class UnitOfWork:
         self.redirects = RedirectRepository(self.session)
         self.site_events = SiteEventRepository(self.session)
         self.cloudflare_stats = CloudflareStatRepository(self.session)
+        self.likes = WorkLikeRepository(self.session)
+        self.saves = WorkSaveRepository(self.session)
+        self.follows = FollowRepository(self.session)
+        self.notifications = NotificationRepository(self.session)
 
     def commit(self) -> None:
         self.session.commit()

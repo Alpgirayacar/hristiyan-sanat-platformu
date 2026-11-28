@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Kaydettiklerim{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<h1>Kaydettiklerim</h1>
+{% if articles %}
+{% include "_article_list.html" %}
+{% include "_pager.html" %}
+{% else %}
+<p>Henüz kaydettiğin bir eser yok. Bir eserin sayfasında "Kaydet"e bas.</p>
+{% endif %}
+{% endblock %}

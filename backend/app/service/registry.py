@@ -32,6 +32,7 @@ from app.service.site import (
     RedirectService,
     SettingsService,
 )
+from app.service.social import SocialService
 from app.service.taxonomy import AuthorService, CategoryService, TagService
 from app.service.text import HtmlSanitizer, SlugGenerator
 from app.service.users import UserService
@@ -98,6 +99,10 @@ class ServiceRegistry:
         return ArticleService(
             self.uow, self.files, d.slugs, d.sanitizer, d.clock, d.settings.article_path_prefix
         )
+
+    @cached_property
+    def social(self) -> SocialService:
+        return SocialService(self.uow)
 
     @cached_property
     def works(self) -> WorkService:

@@ -20,6 +20,7 @@ from app.config import Settings
 from app.csrf import CsrfTokens
 from app.insights import InsightsBuffer
 from app.member_session import MemberCookies, MemberSession
+from app.members import MemberCall, MemberGateway
 from app.models import ArticlePage
 from app.paths import Paths
 from app.seo import RobotsTxt, SitemapBuilder
@@ -97,6 +98,7 @@ class SitePages:
         self._hasher = hasher
         self._csrf = csrf
         self._members = members
+        self._gateway = MemberGateway(client, members, settings.secure_cookies)
         self._clicks = clicks or ClickFilter()
         self._robots = RobotsTxt(settings.public_base)
         self._sitemap = SitemapBuilder(client, settings.public_base)
@@ -131,6 +133,10 @@ class SitePages:
         )
         router.add_api_route(Paths.LOGIN_ACCOUNTS, self.login_submit, methods=["POST"])
         router.add_api_route(Paths.LOGOUT, self.logout, methods=["POST"])
+        router.add_api_route(Paths.SAVED, self.saved, methods=["GET"], response_class=HTMLResponse)
+        router.add_api_route(Paths.ARTICLE_LIKE, self.like, methods=["POST"])
+        router.add_api_route(Paths.ARTICLE_SAVE, self.save, methods=["POST"])
+        router.add_api_route(Paths.CREATOR_FOLLOW, self.follow, methods=["POST"])
         router.add_api_route(Paths.BEACON, self.beacon, methods=["POST"])
         router.add_api_route(Paths.HEALTH, self.health, methods=["GET"])
         router.add_api_route(Paths.ROBOTS, self.robots, methods=["GET"])
@@ -152,7 +158,81 @@ class SitePages:
         article = self._client.article(slug)  # an invalid slug raises NotFoundError, no call
         visitor = self._hasher.hash(self._ip(request), request.headers.get("user-agent", ""))
         background.add_task(self._count_view, article.slug, visitor)
-        return self._renderer.page(request, "article.html", {"article": article})
+        if self._gateway.session(request) is None:
+            return self._renderer.page(request, "article.html", {"article": article})
+        outcome = self._gateway.run(request, lambda token: self._client.work_state(token, slug))
+        context = {"article": article, "state": outcome.result}
+        response = self._renderer.page(request, "article.html", context)
+        response.headers["cache-control"] = "no-store"
+        self._gateway.apply(response, outcome)
+        return response
+
+    # --- members: like, save, follow, saved works (spec 0005) ----------------------------
+
+    def like(
+        self, request: Request, slug: str, member_token: FormText = "", on: FormText = "1"
+    ) -> Response:
+        return self._react(request, slug, "like", member_token, on == "1")
+
+    def save(
+        self, request: Request, slug: str, member_token: FormText = "", on: FormText = "1"
+    ) -> Response:
+        return self._react(request, slug, "save", member_token, on == "1")
+
+    def follow(
+        self,
+        request: Request,
+        slug: str,
+        member_token: FormText = "",
+        on: FormText = "1",
+        back: FormText = "",
+    ) -> Response:
+        if not self._member_post_allowed(request, member_token):
+            return self._renderer.error(request, 403)
+        outcome = self._gateway.run(
+            request, lambda token: self._client.follow(token, slug, on == "1")
+        )
+        target = Paths.article(back) if ApiClient.is_slug(back) else Paths.HOME
+        return self._after_member_post(outcome, target)
+
+    def saved(self, request: Request, page: PageNumber = 1) -> Response:
+        if self._gateway.session(request) is None:
+            return RedirectResponse(Paths.LOGIN, status_code=303)
+        offset = (page - 1) * self.LIST_SIZE
+        outcome = self._gateway.run(
+            request,
+            lambda token: self._client.saved(token, limit=self.LIST_SIZE, offset=offset),
+        )
+        if outcome.result is None:
+            response: Response = RedirectResponse(Paths.LOGIN, status_code=303)
+        else:
+            context = {
+                "articles": outcome.result.items,
+                "pager": Pager.of(outcome.result, page, self.LIST_SIZE),
+            }
+            response = self._renderer.page(request, "saved.html", context)
+            response.headers["cache-control"] = "no-store"
+        self._gateway.apply(response, outcome)
+        return response
+
+    def _react(self, request: Request, slug: str, reaction: str, token: str, on: bool) -> Response:
+        if not self._member_post_allowed(request, token):
+            return self._renderer.error(request, 403)
+        outcome = self._gateway.run(
+            request, lambda access: self._client.react(access, slug, reaction, on)
+        )
+        return self._after_member_post(outcome, Paths.article(ApiClient.checked_slug(slug)))
+
+    def _member_post_allowed(self, request: Request, token: str) -> bool:
+        """A signed-in member's form: the session-bound token must match (CSRF)."""
+        cookie = request.cookies.get(MemberCookies.COOKIE_NAME)
+        return self._members.logout_allowed(cookie, token)
+
+    def _after_member_post(self, outcome: MemberCall[Any], target: str) -> Response:
+        """Back to the page; to the sign-in page when the session could not be renewed."""
+        response = RedirectResponse(Paths.LOGIN if outcome.signed_out else target, status_code=303)
+        self._gateway.apply(response, outcome)
+        return response
 
     def category(self, request: Request, slug: str, page: PageNumber = 1) -> HTMLResponse:
         category = self._client.category(slug)

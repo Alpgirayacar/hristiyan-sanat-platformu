@@ -67,6 +67,16 @@ RULES: dict[tuple[str, str], str] = {
     ("PATCH", "/me/works/{slug}"): CREATOR,
     ("DELETE", "/me/works/{slug}"): CREATOR,
     ("POST", "/me/works/{slug}/submit"): CREATOR,
+    # Members: likes, saves, follows (spec 0005). Only published works; checked by SocialService.
+    ("PUT", "/works/{slug}/like"): MEMBER,
+    ("DELETE", "/works/{slug}/like"): MEMBER,
+    ("PUT", "/works/{slug}/save"): MEMBER,
+    ("DELETE", "/works/{slug}/save"): MEMBER,
+    ("GET", "/me/work-state/{slug}"): MEMBER,
+    ("GET", "/me/saved"): MEMBER,
+    ("PUT", "/creators/{slug}/follow"): MEMBER,
+    ("DELETE", "/creators/{slug}/follow"): MEMBER,
+    ("GET", "/me/following"): MEMBER,
     # Moderation (editors and up).
     ("GET", "/moderation/works"): EDITOR,
     ("POST", "/moderation/works/{slug}/approve"): EDITOR,

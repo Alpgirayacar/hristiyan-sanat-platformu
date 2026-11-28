@@ -19,6 +19,10 @@ class Paths:
     LOGIN = "/login"
     LOGIN_ACCOUNTS = "/login/accounts"
     LOGOUT = "/logout"
+    SAVED = "/saved"
+    ARTICLE_LIKE = "/articles/{slug}/like"
+    ARTICLE_SAVE = "/articles/{slug}/save"
+    CREATOR_FOLLOW = "/creators/{slug}/follow"
     STATIC = "/static"
 
     @staticmethod
@@ -32,6 +36,18 @@ class Paths:
     @staticmethod
     def tag(slug: str) -> str:
         return Paths.TAG.format(slug=slug)
+
+    @staticmethod
+    def article_like(slug: str) -> str:
+        return Paths.ARTICLE_LIKE.format(slug=slug)
+
+    @staticmethod
+    def article_save(slug: str) -> str:
+        return Paths.ARTICLE_SAVE.format(slug=slug)
+
+    @staticmethod
+    def creator_follow(slug: str) -> str:
+        return Paths.CREATOR_FOLLOW.format(slug=slug)
 
     @staticmethod
     def static(name: str) -> str:
