@@ -52,6 +52,7 @@ Flow: **mini-spec → short plan → "tamam" → code → `scripts/check` green 
 | Coding conventions | `docs/conventions.md` |
 | Testing rules | `docs/testing.md` |
 | Security rules | `docs/security.md` |
+| Access control, security & legal overview (English) | `docs/access-control.md` |
 | Deployment | `docs/deployment.md` |
 | Decisions (ADRs) | `docs/decisions/` |
 | Specs | `specs/active/` · shipped → `specs/done/` |
