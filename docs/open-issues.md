@@ -8,7 +8,7 @@ missing, where it lives, a suggested fix and how to know it is done. Priorities:
 - **P3:** groundwork for launch with real Google and Apple accounts.
 
 Already fixed on branch `Alvand` and waiting for review:
-- **Spec 0007 (was 0006 on the branch):** creators could link another creator's cover or MP3 to their own work. File ids are
+- **Spec 0007:** creators could link another creator's cover or MP3 to their own work. File ids are
   public in every work's details.
 - **Panel StaffGuard:** creators no longer see staff pages.
 
