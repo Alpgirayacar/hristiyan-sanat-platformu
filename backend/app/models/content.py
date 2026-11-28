@@ -254,6 +254,11 @@ class Article(SlugMixin, PublishableMixin, TimestampMixin, Entity):
         CheckConstraint(
             "external_url = '' OR external_url ~ '^https://'", name="external_url_https"
         ),
+        # A hymn is listened to: it is never published without its audio file.
+        CheckConstraint(
+            "status <> 'published' OR kind <> 'hymn' OR audio_file_id IS NOT NULL",
+            name="published_hymn_has_audio",
+        ),
         # Nothing leaves draft without the uploader's rights declaration.
         CheckConstraint(
             "status = 'draft' OR rights_declared_at IS NOT NULL", name="submitted_has_rights"

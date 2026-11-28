@@ -185,3 +185,32 @@ def test_editing_a_published_work_sends_it_back_to_review(api: Api) -> None:
     assert api.client.get(f"/api/v1/articles/{slug}", headers=api.site).status_code == 404
     queue = api.client.get("/api/v1/moderation/works", headers=editor).json()
     assert slug in [item["slug"] for item in queue["items"]]
+
+
+def test_a_hymn_is_never_published_without_audio(api: Api, upload: Callable[..., str]) -> None:
+    editor = api.headers_for("editor", "ed@example.com")
+    draft = api.client.post(f"{ME}/works", json={"kind": "hymn", "title": "Sessiz"}, headers=editor)
+    assert draft.status_code == 201, draft.text
+    silent = api.client.patch(
+        f"/api/v1/articles/{draft.json()['slug']}", json={"status": "published"}, headers=editor
+    )
+    assert silent.status_code == 422
+    assert silent.json()["code"] == "audio_required"
+
+    musician = _creator(api, "muzisyen@example.com", ["musician"])
+    audio = upload("audio", mp3(), "ilahi.mp3", musician)
+    cover = upload("image", jpeg(), "kapak.jpg", musician)
+    slug = api.client.post(
+        f"{ME}/works",
+        json={"kind": "hymn", "title": "Yol", "audio_file_id": audio, "cover_file_id": cover},
+        headers=musician,
+    ).json()["slug"]
+    sent = api.client.post(
+        f"{ME}/works/{slug}/submit", json={"rights_declared": True}, headers=musician
+    )
+    assert sent.json()["status"] == "pending"
+    # The audio is removed while the hymn waits for review: it cannot be approved like that.
+    api.client.patch(f"{ME}/works/{slug}", json={"audio_file_id": None}, headers=musician)
+    approve = api.client.post(f"/api/v1/moderation/works/{slug}/approve", headers=editor)
+    assert approve.status_code == 422
+    assert approve.json()["code"] == "audio_required"

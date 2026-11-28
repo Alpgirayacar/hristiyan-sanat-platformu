@@ -201,7 +201,7 @@ main { display: block; }
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 48px) 64px;
 }
-.home-latest h2 { font-family: var(--display); font-weight: 400; font-size: 32px; margin: 0 0 16px; }
+.home-latest > h2 { font-family: var(--display); font-weight: 400; font-size: 32px; margin: 0 0 16px; }
 .page-home .card { background: rgba(255, 255, 255, 0.94); color: var(--ink); }
 .page-home .more-link { color: var(--cream); font-weight: 700; }
 .page-home footer { color: var(--cream); border-top-color: rgba(236, 223, 196, 0.5); }
@@ -480,3 +480,64 @@ footer a { color: inherit; }
   .player-bar > :nth-child(5) { grid-area: speed; justify-self: end; }
   .hero .rule, .hero .lead { margin-left: 0; }
 }
+
+/* --- one look everywhere (Nov 2026): the home page's coral -> purple background on every page,
+   content in white panels on top of it. Overrides the per-page backgrounds above. ------------- */
+
+body { background: var(--hero) fixed; min-height: 100vh; }
+.site-header, .page-home .site-header, .page-form .site-header {
+  background: transparent;
+  border-image: none;
+  border-bottom: 2px solid rgba(236, 223, 196, 0.6);
+}
+.brand, .site-nav a, .member, .member a, .member button { color: var(--cream); }
+.brand img { filter: invert(93%) sepia(12%) saturate(452%) hue-rotate(345deg); }
+.site-nav a:hover { background: rgba(255, 255, 255, 0.15); }
+.member-link { border-color: var(--cream); color: var(--cream); }
+.member-link:hover { background: var(--cream); color: var(--purple); }
+
+.page-title, .home-latest > h2 { color: var(--cream); }
+.card, .card h2, .card h2 a { color: var(--ink); }
+/* The kind chips stay white pills (as on the works page); the chosen one is outlined. */
+.chips a { color: var(--ink); }
+.chips a[aria-current="page"] { border: 2px solid #fff; }
+.featured-item { background: rgba(255, 255, 255, 0.94); color: var(--ink); }
+.card { border-color: transparent; box-shadow: 0 6px 20px rgba(40, 10, 60, 0.12); }
+.empty, .pager, .pager a, .more-link { color: var(--cream); }
+
+/* Long text and forms sit in a white panel. */
+.work, .prose-page, .form-sheet {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(40, 10, 60, 0.15);
+  margin-top: 28px;
+  margin-bottom: 40px;
+}
+.page-wrap.prose-page { padding: 28px clamp(16px, 4vw, 32px) 40px; }
+.form-sheet { max-width: 760px; }
+.page-form { background: none; }
+.form-sheet .tab, .provider { background: var(--hero); }
+.provider:hover { background: var(--purple); }
+.form-sheet h1, .form-sheet p, .form-note { color: var(--ink); }
+.account-list button { border-color: var(--purple); color: var(--purple); background: #fff; }
+
+footer, .page-home footer { color: var(--cream); border-top-color: rgba(236, 223, 196, 0.5); }
+
+/* Home: a short band (headline + the week's favourite), then the same feed as the works page. */
+.hero {
+  max-width: 860px;
+  padding: 28px clamp(16px, 3vw, 24px) 8px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.hero h1 { font-size: clamp(38px, 6vw, 64px); letter-spacing: 0.04em; }
+.hero .rule { margin: 16px 0 10px; }
+.hero .lead { margin: 0; font-size: 16px; }
+.favorite h2 { font-size: 22px; margin-bottom: 8px; padding-bottom: 6px; }
+.favorite .favorite-title { font-size: clamp(24px, 3vw, 30px); }
+.read-more { font-size: 22px; margin-top: 12px; }
+.read-more .arrow { width: 40px; height: 40px; font-size: 22px; }
+.home-latest { max-width: 860px; padding-top: 8px; }
+.home-latest > h2 { font-size: 30px; margin-bottom: 12px; }

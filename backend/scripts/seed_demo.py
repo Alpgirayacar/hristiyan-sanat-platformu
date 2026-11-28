@@ -5,18 +5,25 @@ topics, sample works, a few likes and follows. Local only; running it again adds
 
 The content lives in scripts/demo_data.json (its text is Turkish; Python files stay ASCII). Every
 account uses the @demo.example.com domain: the only addresses the local dev login accepts.
+
+A published hymn needs its audio (database rule), so demo hymns get a silent 90-second MP3 and a
+generated cover. A demo hymn that exists without audio is repaired the same way.
 """
 
+import io
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
+from PIL import Image, ImageDraw
 from sqlalchemy import select
 
+from app.container import build_container
 from app.core.clock import Clock
 from app.core.config import load_settings
 from app.models.content import (
+    KIND_HYMN,
     WORK_STATUS_PUBLISHED,
     Article,
     ArticleAuthor,
@@ -26,15 +33,35 @@ from app.models.content import (
 )
 from app.models.social import Follow, WorkLike
 from app.models.users import User
-from app.repositories.base import Database
 from app.repositories.unit_of_work import UnitOfWork
 from app.service.auth import DEMO_DOMAIN
+from app.service.files.service import FileService
 
 DATA = Path(__file__).with_name("demo_data.json")
 
 
+def demo_mp3(seconds: int = 90) -> bytes:
+    """Silent MPEG-1 Layer III frames (128 kbit/s, 44.1 kHz, about 38 frames a second)."""
+    frame = bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)
+    return frame * (seconds * 38)
+
+
+def demo_cover(size: int = 800) -> bytes:
+    """A coral-to-purple square (the site's colours) as JPEG."""
+    image = Image.new("RGB", (size, size))
+    draw = ImageDraw.Draw(image)
+    for x in range(size):
+        t = x / (size - 1)
+        colour = (int(255 + (142 - 255) * t), int(90 + (77 - 90) * t), int(95 + (255 - 95) * t))
+        draw.line([(x, 0), (x, size)], fill=colour)
+    out = io.BytesIO()
+    image.save(out, format="JPEG", quality=85)
+    return out.getvalue()
+
+
 class DemoSeeder:
-    def __init__(self, uow: UnitOfWork, clock: Clock) -> None:
+    def __init__(self, uow: UnitOfWork, clock: Clock, files: FileService) -> None:
+        self._files = files
         self._uow = uow
         self._session = uow.session
         self._now = clock.now()
@@ -102,10 +129,15 @@ class DemoSeeder:
         topics: dict[str, Category],
     ) -> Article:
         work = self._session.scalars(select(Article).where(Article.slug == item["slug"])).first()
-        if work is not None:
-            return work
         owner = users[item["creator"]]
         published = item["status"] == WORK_STATUS_PUBLISHED
+        if work is not None:
+            if work.kind == KIND_HYMN and work.audio_file_id is None:
+                self._give_sound(work, owner)
+                work.status = item["status"]
+                work.published_at = work.published_at or (self._now if published else None)
+                self._count("hymns repaired")
+            return work
         work = Article(
             slug=item["slug"],
             title=item["title"],
@@ -120,9 +152,18 @@ class DemoSeeder:
             published_at=self._now if published else None,
             author_links=[ArticleAuthor(author_id=creators[owner.id].id, position=0)],
         )
+        if work.kind == KIND_HYMN:
+            self._give_sound(work, owner)
         self._session.add(work)
         self._count("works")
         return work
+
+    def _give_sound(self, work: Article, owner: User) -> None:
+        """A silent MP3 and a cover, uploaded like any creator's files."""
+        audio = self._files.upload("audio", demo_mp3(), f"{work.slug}.mp3", owner.email, owner.id)
+        cover = self._files.upload("image", demo_cover(), f"{work.slug}.jpg", owner.email, owner.id)
+        work.audio_file_id = audio.id
+        work.cover_file_id = cover.id
 
     def _like(self, user: User, work: Article) -> None:
         if self._session.get(WorkLike, (user.id, work.id)) is None:
@@ -142,13 +183,13 @@ def main() -> int:
         print(f"refused: demo data is local only (ENVIRONMENT={settings.environment})")
         return 1
     data = json.loads(DATA.read_text(encoding="utf-8"))
-    database = Database(settings.database_url)
+    container = build_container(settings)
     try:
-        with UnitOfWork(database) as uow:
-            seeder = DemoSeeder(uow, Clock())
+        with container.scope() as services:
+            seeder = DemoSeeder(services.uow, Clock(), services.files)
             seeder.run(data)
     finally:
-        database.dispose()
+        container.close()
     added = ", ".join(f"{count} {what}" for what, count in seeder.added.items()) or "nothing new"
     print(f"demo data: {added}")
     return 0

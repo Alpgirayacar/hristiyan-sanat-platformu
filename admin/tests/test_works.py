@@ -88,6 +88,8 @@ def test_a_hymn_form_asks_for_audio_cover_and_lyrics(
     assert 'name="audio"' in page
     assert 'name="cover"' in page
     assert 'name="lyrics"' in page
+    # A hymn cannot be published without its audio: the form asks for it up front.
+    assert 'name="audio" accept="audio/mpeg,.mp3" required' in page
     poem = client.get("/my/new/poem").get_data(as_text=True)
     assert 'name="audio"' not in poem
     assert 'name="lyrics"' not in poem

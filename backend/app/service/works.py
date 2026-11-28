@@ -255,6 +255,8 @@ class WorkService:
 
     def approve(self, moderator: Caller, slug: str) -> Article:
         work = self._pending(slug)
+        # The content may have changed since it was submitted (a hymn's audio removed).
+        self._check_content(work)
         now = self._clock.now()
         work.status = WORK_STATUS_PUBLISHED
         work.published_at = work.published_at or now

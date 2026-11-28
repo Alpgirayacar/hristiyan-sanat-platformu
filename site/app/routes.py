@@ -162,7 +162,12 @@ class SitePages:
 
     def home(self, request: Request) -> HTMLResponse:
         latest = self._client.articles(limit=self.HOME_SIZE)
-        context = {"articles": latest.items, "picks": self._picks()}
+        context = {
+            "articles": latest.items,
+            "picks": self._picks(),
+            "kinds": WORK_KINDS,
+            "kind": "",
+        }
         return self._renderer.page(request, "home.html", context)
 
     def articles(

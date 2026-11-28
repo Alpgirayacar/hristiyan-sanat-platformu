@@ -20,7 +20,13 @@ from app.core.clock import Clock
 from app.core.errors import ConflictError, NotFoundError, RuleViolationError
 from app.core.pagination import Page, PageRequest
 from app.models.base import STATUS_DRAFT, STATUS_PUBLISHED, STATUSES
-from app.models.content import SUMMARY_MAX_LENGTH, WORK_KINDS, Article, ArticleAuthor
+from app.models.content import (
+    KIND_HYMN,
+    SUMMARY_MAX_LENGTH,
+    WORK_KINDS,
+    Article,
+    ArticleAuthor,
+)
 from app.models.files import (
     KIND_AUDIO,
     KIND_DOCUMENT,
@@ -190,8 +196,6 @@ class ArticleService:
             article.summary = summarize(article.body_html, AUTO_SUMMARY_LENGTH)
         if "published_at" in data and data["published_at"] is not None:
             article.published_at = data["published_at"]
-        if data.get("status") is not None:
-            self._set_status(article, data["status"])
         if "category" in data:
             article.category = (
                 self._get_named(self._uow.categories, "category", data["category"])
@@ -221,6 +225,9 @@ class ArticleService:
             self._files.set_attachments(
                 OWNER_ARTICLE, article.id, ROLE_DOCUMENT, KIND_DOCUMENT, items
             )
+        # Last: whether it may be published depends on the files linked above (a hymn's audio).
+        if data.get("status") is not None:
+            self._set_status(article, data["status"])
 
     def _swap(self, current: int | None, wanted: uuid.UUID | None, kind: str) -> int | None:
         """The new file id for a one-file field; the replaced file is released on save."""
@@ -233,6 +240,13 @@ class ArticleService:
     def _save(self, article: Article) -> Article:
         if not article.title:
             raise RuleViolationError("title_required")
+        if (
+            article.status == STATUS_PUBLISHED
+            and article.kind == KIND_HYMN
+            and article.audio_file_id is None
+        ):
+            # The audio of a published hymn removed: refused before the database says so.
+            raise RuleViolationError("audio_required")
         # The article no longer points at the replaced files once this flush is done.
         self._uow.session.flush()
         replaced, self._replaced = self._replaced, []
@@ -248,6 +262,13 @@ class ArticleService:
     def _set_status(self, article: Article, status: str) -> None:
         if status not in STATUSES:
             raise RuleViolationError("status_invalid")
+        if (
+            status == STATUS_PUBLISHED
+            and article.kind == KIND_HYMN
+            and article.audio_file_id is None
+        ):
+            # Also a database check; said here first so the editor gets a clear message.
+            raise RuleViolationError("audio_required")
         article.status = status
         if status == STATUS_PUBLISHED and article.published_at is None:
             article.published_at = self._clock.now()

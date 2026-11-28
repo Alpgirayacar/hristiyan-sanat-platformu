@@ -5,12 +5,7 @@
 <div class="page-wrap">
   <h1 class="page-title">{{ names.KIND_PLURALS[kind] if kind else "Eserler" }}</h1>
 
-  <nav class="chips" aria-label="Türe göre">
-    <a href="{{ paths.ARTICLES }}"{% if not kind %} aria-current="page"{% endif %}>Tümü</a>
-    {% for k in kinds %}
-    <a href="{{ paths.ARTICLES }}?kind={{ k }}"{% if k == kind %} aria-current="page"{% endif %}>{{ names.KIND_PLURALS[k] }}</a>
-    {% endfor %}
-  </nav>
+  {% include "_chips.html" %}
 
   {% if not kind and picks and (picks.top_creator or picks.top_image) %}
   <section class="featured" aria-label="Bu hafta öne çıkanlar">

@@ -53,13 +53,14 @@
     <legend>Ses ve kapak</legend>
     {% if work and work.audio %}<audio controls preload="none" src="{{ work.audio.url }}" class="audio-preview"></audio>{% endif %}
     <div class="form-group">
-      <label for="f-audio">{{ "Ses dosyasını değiştir" if work and work.audio else "Ses dosyası" }} (MP3)</label>
-      <input type="file" id="f-audio" name="audio" accept="audio/mpeg,.mp3">
+      <label for="f-audio">{{ "Ses dosyasını değiştir" if work and work.audio else "Ses dosyası (zorunlu)" }} (MP3)</label>
+      <input type="file" id="f-audio" name="audio" accept="audio/mpeg,.mp3"{% if not (work and work.audio) %} required{% endif %}>
+      <span class="hint">İlahi ses dosyası olmadan yayınlanamaz.</span>
     </div>
     {% if work and work.cover %}<img src="{{ work.cover.url }}" alt="Kapak fotoğrafı" class="media-preview">{% endif %}
     <div class="form-group">
-      <label for="f-cover">{{ "Kapak fotoğrafını değiştir" if work and work.cover else "Kapak fotoğrafı" }} (JPEG, PNG, WebP)</label>
-      <input type="file" id="f-cover" name="cover" accept="image/*">
+      <label for="f-cover">{{ "Kapak fotoğrafını değiştir" if work and work.cover else "Kapak fotoğrafı (zorunlu)" }} (JPEG, PNG, WebP)</label>
+      <input type="file" id="f-cover" name="cover" accept="image/*"{% if not (work and work.cover) %} required{% endif %}>
     </div>
     <div class="form-group">
       <label for="f-url">YouTube bağlantısı (isteğe bağlı)</label>
