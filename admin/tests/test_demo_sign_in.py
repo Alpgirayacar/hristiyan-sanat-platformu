@@ -1,5 +1,5 @@
 """Spec 0003: the panel's Google / Apple buttons sign in as a demo account (local only), and only
-staff roles may stay signed in."""
+panel roles (creator and up, spec 0004) may stay signed in."""
 
 import httpx
 import respx
@@ -23,7 +23,8 @@ def test_buttons_open_a_list_of_staff_demo_accounts(
     api.get(f"{API}/auth/dev-accounts").mock(return_value=httpx.Response(200, json=ACCOUNTS))
     page = client.get("/login/dev?provider=apple").get_data(as_text=True)
     assert "admin1@demo.example.com" in page
-    assert "sair@demo.example.com" not in page
+    # Spec 0004: creators use the panel (their works); members never do.
+    assert "sair@demo.example.com" in page
     assert "uye1@demo.example.com" not in page
 
 

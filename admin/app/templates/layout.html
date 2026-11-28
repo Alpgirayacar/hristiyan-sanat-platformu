@@ -22,6 +22,9 @@
 {#- The menu: (endpoint, label, icon, lowest role). The panel only hides; the backend checks
     every call. The current section is marked with aria-current="page". -#}
 {% set menu = [
+  ("works.mine", "Eserlerim", "doc", "creator"),
+  ("works.profile", "Profilim", "pen", "creator"),
+  ("moderation.queue", "Moderasyon", "log", "editor"),
   ("dashboard.index", "Özet", "home", "editor"),
   ("articles.index", "Yazılar", "doc", "editor"),
   ("categories.index", "Kategoriler", "folder", "editor"),
@@ -55,8 +58,11 @@
         {%- set section = endpoint.split(".")[0] %}
         {%- set current = request.endpoint == endpoint or (
               request.blueprint == section
+              and section != "works"
               and endpoint != "users.audit_log"
-              and request.endpoint != "users.audit_log") %}
+              and request.endpoint != "users.audit_log") or (
+              section == "works" and request.blueprint == "works"
+              and (endpoint == "works.profile") == (request.endpoint in ("works.profile", "works.save_profile"))) %}
         <li>
           <a href="{{ url_for(endpoint) }}"{% if current %} aria-current="page"{% endif %}>
             {{ ui.icon(icon_name) }}

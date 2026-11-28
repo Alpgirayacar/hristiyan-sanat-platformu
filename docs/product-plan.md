@@ -107,13 +107,19 @@ türü yükleyebilir.
 - **Taslak görünürlüğü düzeltildi.** Şablonda "yayınlanmamış eserleri görebilir" kontrolü "giriş
   yapmış kişi" üzerindendi. Üye rolü eklenince bu, herhangi bir üyenin taslakları görmesi demekti.
   Kontrol artık "editör ve üstü" (`backend/app/api/routes/articles.py`, `_published_only`).
-- **Henüz servis katmanında olmayanlar.** Bu ilk adım yalnızca modelleri ve migration'ı içerir.
-  Üye/üretici girişi, sahiplik, alan kuralı, moderasyon geçişleri, sayaçların güncellenmesi ve
-  kendini takip etme yasağı sonraki adımlarda servis katmanına eklenecek.
-- **Mevcut giriş davranışı değişmedi.** Yalnızca daha önce eklenmiş kullanıcılar girebilir; yeni
-  `member` ve `creator` rollerinin izin tablosunda hiçbir ucu yok (tabloda olmayan uç kapalıdır).
+- **Yerel tek tık giriş (spec 0003).** `POST /auth/dev-login` yalnızca `@demo.example.com`
+  hesaplarına girer; `AUTH_DEV_LOGIN` canlıda kapalıdır, site `https` adreste bu ayarla açılmaz.
+  Sitede üye oturumu imzalı, HttpOnly bir çerezdir; çıkış oturuma bağlı bir anahtarla korunur.
+- **Sahiplik ve alan kuralı (spec 0004).** `WorkService`: üretici yalnızca kendi eserini görür,
+  düzenler, siler (başkasınınki 404); yalnızca alanının türlerini yükler; durumu, slug'ı ve
+  krediyi gönderemez (bilinmeyen alan 422). Gönderme telif beyanı ve türün zorunlu içeriği ister.
+  Bir üreticiyi güvenilir yapmak (incelemesiz yayın) yalnızca admin'in işidir.
+- **Henüz olmayanlar.** Beğeni, kaydetme, takip, yorum, şikâyet uçları; sayaçların güncellenmesi;
+  kendini takip etme yasağı; gerçek Google/Apple doğrulaması; çoklu görsel galerisi.
 
-## Deneme verisi (yalnızca yerel, sonraki adım)
+## Deneme verisi (yalnızca yerel)
 
-`backend/scripts/seed_demo.py`: 4 admin (1 superadmin, 2 admin, 1 editör), 5 üretici (yazar, şair,
-müzisyen, çizer, hikâyeci), 2 üye ve her üreticiye 2 örnek eser. Ortam `local` değilse çalışmaz.
+`docker compose exec backend python -m scripts.seed_demo`: 4 admin (1 superadmin, 2 admin,
+1 editör), 5 üretici (yazar, şair, müzisyen, çizer, hikâyeci), 2 üye, 5 konu ve her üreticiye
+2 örnek eser. Hesapların hepsi `@demo.example.com`. Ortam `local` değilse çalışmaz; tekrar
+çalıştırmak bir şey çoğaltmaz. İçerik `backend/scripts/demo_data.json` dosyasındadır.

@@ -37,6 +37,8 @@ class ArticleFilter:
     author_id: int | None = None
     search: str | None = None
     sort: ArticleSort = "published"
+    kind: str | None = None
+    owner_user_id: int | None = None
 
 
 class SluggedRepository[T: (Category, Tag, Author, Article)](SqlRepository[T]):
@@ -94,6 +96,9 @@ class AuthorRepository(SluggedRepository[Author]):
     def list_all(self) -> list[Author]:
         return list(self.session.scalars(select(Author).order_by(Author.name)).unique())
 
+    def by_user(self, user_id: int) -> Author | None:
+        return self.get_by(user_id=user_id)
+
     def is_used(self, author_id: int) -> bool:
         query = select(exists().where(ArticleAuthor.author_id == author_id))
         return bool(self.session.scalar(query))
@@ -129,6 +134,10 @@ class ArticleRepository(SluggedRepository[Article]):
             )
         if criteria.search:
             query = query.where(Article.title.ilike(like_pattern(criteria.search), escape="\\"))
+        if criteria.kind is not None:
+            query = query.where(Article.kind == criteria.kind)
+        if criteria.owner_user_id is not None:
+            query = query.where(Article.owner_user_id == criteria.owner_user_id)
         return query.order_by(*_ARTICLE_ORDER[criteria.sort], Article.id.desc())
 
     def increment_views(self, article_id: int) -> int:

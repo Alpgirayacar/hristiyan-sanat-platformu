@@ -149,6 +149,7 @@ class ArticleItem(OutputModel):
     slug: str
     summary: str
     status: str
+    kind: str
     published_at: datetime | None
     view_count: int
     category: CategoryOut | None
@@ -165,6 +166,10 @@ class ArticleDetail(ArticleItem):
     seo_description: str
     audio: FileOut | None
     documents: list[AttachmentOut]
+    lyrics_html: str
+    external_url: str
+    # Why a moderator turned it down (empty unless rejected).
+    review_note: str
 
 
 class ArticleViewIn(InputModel):

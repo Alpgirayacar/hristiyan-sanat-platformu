@@ -35,6 +35,7 @@ from app.service.site import (
 from app.service.taxonomy import AuthorService, CategoryService, TagService
 from app.service.text import HtmlSanitizer, SlugGenerator
 from app.service.users import UserService
+from app.service.works import WorkService
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,10 @@ class ServiceRegistry:
         return ArticleService(
             self.uow, self.files, d.slugs, d.sanitizer, d.clock, d.settings.article_path_prefix
         )
+
+    @cached_property
+    def works(self) -> WorkService:
+        return WorkService(self.uow, self.articles, self._deps.slugs, self._deps.clock)
 
     @cached_property
     def contact(self) -> ContactService:

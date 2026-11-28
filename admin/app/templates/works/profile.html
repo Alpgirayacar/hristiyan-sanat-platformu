@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% import "_ui.html" as ui %}
+{% import "works/_names.html" as names %}
+{% from "_messages.html" import error_box %}
+{% block title %}Profilim{% endblock %}
+{% block content %}
+{% call ui.header("Profilim") %}{% endcall %}
+{{ error_box(error) }}
+<form method="post" action="{{ url_for('works.save_profile') }}" class="card form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="form-section">
+    <legend>Alanlarım</legend>
+    <p class="hint">Hangi alanlarda üretim yapıyorsunuz? Yükleme düğmeleri bu seçime göre çıkar; profilinizde de bu yazar.</p>
+    {% for field in fields %}
+    <label class="checkbox-label">
+      <input type="checkbox" name="fields" value="{{ field }}" {% if field in creator.fields %}checked{% endif %}>
+      {{ names.FIELD_NAMES[field] }}
+    </label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="form-section">
+    <legend>Profil</legend>
+    <div class="form-group">
+      <label for="f-headline">Kısa tanım</label>
+      <input type="text" id="f-headline" name="headline" value="{{ creator.headline }}" maxlength="200" placeholder="Örn. Şair · Müzisyen">
+    </div>
+    <div class="form-group">
+      <label for="f-bio">Hakkımda</label>
+      <textarea id="f-bio" name="bio" rows="4" maxlength="5000">{{ creator.bio }}</textarea>
+    </div>
+    {% if creator.is_trusted %}<p class="hint">Güvenilir üreticisiniz: eserleriniz incelemeye girmeden yayınlanır.</p>{% endif %}
+  </fieldset>
+  <div class="form-actions"><button type="submit" class="btn btn-primary">Kaydet</button></div>
+</form>
+{% endblock %}

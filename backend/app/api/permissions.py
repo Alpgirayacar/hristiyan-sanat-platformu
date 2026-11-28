@@ -6,7 +6,7 @@ An endpoint missing from the table is SUPERADMIN only (closed by default), and a
 it is added here.
 """
 
-from app.service.auth import ADMIN, ANONYMOUS, EDITOR, MEMBER, SITE, SUPERADMIN
+from app.service.auth import ADMIN, ANONYMOUS, CREATOR, EDITOR, MEMBER, SITE, SUPERADMIN
 
 PUBLIC = ANONYMOUS
 V1 = "/api/v1"
@@ -50,13 +50,29 @@ RULES: dict[tuple[str, str], str] = {
     ("POST", "/authors"): EDITOR,
     ("PATCH", "/authors/{slug}"): EDITOR,
     ("DELETE", "/authors/{slug}"): EDITOR,
-    ("POST", "/files"): EDITOR,
+    # Creators upload their own covers and audio (the type is checked from the content).
+    ("POST", "/files"): CREATOR,
     ("GET", "/files/{file_id}"): EDITOR,
     ("DELETE", "/files/{file_id}"): EDITOR,
     ("GET", "/analytics/summary"): EDITOR,
     # Visitor numbers from Cloudflare Web Analytics, read only (spec 0002).
     ("GET", "/analytics/cloudflare"): EDITOR,
     ("GET", "/analytics/cloudflare/history"): EDITOR,
+    # A creator's own profile and works: ownership and fields are checked by WorkService.
+    ("GET", "/me/creator"): CREATOR,
+    ("PUT", "/me/creator"): CREATOR,
+    ("GET", "/me/works"): CREATOR,
+    ("POST", "/me/works"): CREATOR,
+    ("GET", "/me/works/{slug}"): CREATOR,
+    ("PATCH", "/me/works/{slug}"): CREATOR,
+    ("DELETE", "/me/works/{slug}"): CREATOR,
+    ("POST", "/me/works/{slug}/submit"): CREATOR,
+    # Moderation (editors and up).
+    ("GET", "/moderation/works"): EDITOR,
+    ("POST", "/moderation/works/{slug}/approve"): EDITOR,
+    ("POST", "/moderation/works/{slug}/reject"): EDITOR,
+    # Trusting a creator lets their works skip review: admins only.
+    ("PATCH", "/moderation/creators/{slug}"): ADMIN,
     # Messages, settings, redirects (admins and up).
     ("GET", "/contact-messages"): ADMIN,
     ("GET", "/contact-messages/{message_id}"): ADMIN,

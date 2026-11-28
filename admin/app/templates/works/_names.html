@@ -1,0 +1,12 @@
+{#- Turkish names of kinds, creator fields and work states (the code uses the English values). -#}
+{% set KIND_NAMES = {
+  "article": "Makale", "prose": "Düz yazı", "poem": "Şiir", "prayer": "Dua", "story": "Hikâye",
+  "testimony": "Tanıklık", "cartoon": "Karikatür", "artwork": "Görsel sanat", "hymn": "İlahi",
+} %}
+{% set FIELD_NAMES = {
+  "writer": "Yazar (makale, düz yazı, dua)", "poet": "Şair", "storyteller": "Hikâye yazarı",
+  "musician": "Müzisyen (ilahi)", "illustrator": "Çizer / karikatürist", "witness": "Tanıklık paylaşan",
+} %}
+{% set STATUS_NAMES = {
+  "draft": "Taslak", "pending": "İncelemede", "published": "Yayında", "rejected": "Reddedildi",
+} %}

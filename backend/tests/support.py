@@ -143,3 +143,9 @@ def blank_pdf() -> bytes:
     out = io.BytesIO()
     writer.write(out)
     return out.getvalue()
+
+
+def mp3(frames: int = 40) -> bytes:
+    """Silent MPEG-1 Layer III frames (128 kbit/s, 44.1 kHz): passes the audio check."""
+    frame = bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)
+    return frame * frames

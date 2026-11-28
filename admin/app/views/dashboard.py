@@ -7,9 +7,11 @@ shows the kept numbers of any date range. Clicks stay the site's own (filtered) 
 
 from datetime import UTC, date, datetime, timedelta, timezone
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, redirect, render_template, request, url_for
+from werkzeug.wrappers import Response
 
-from app.views.common import backend
+from app.session_store import ROLE_EDITOR
+from app.views.common import backend, tokens
 
 blueprint = Blueprint("dashboard", __name__)
 
@@ -47,7 +49,11 @@ def moment_text(value: str | None) -> str:
 
 
 @blueprint.get("/")
-def index() -> str:
+def index() -> str | Response:
+    user = tokens().user
+    if user is not None and not user.at_least(ROLE_EDITOR):
+        # Creators have no statistics: their start page is their own works.
+        return redirect(url_for("works.mine"))
     try:
         days = int(request.args.get("days", SUMMARY_DAYS))
     except ValueError:

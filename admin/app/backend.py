@@ -126,6 +126,7 @@ class BackendClient:
         self._http = http or httpx.Client(timeout=TIMEOUT)
         self.auth = AuthApi(self)
         self.articles = ArticlesApi(self)
+        self.works = WorksApi(self)
         self.categories = TaxonomyApi(self, "categories")
         self.tags = TaxonomyApi(self, "tags")
         self.authors = TaxonomyApi(self, "authors")
@@ -290,6 +291,59 @@ class ArticlesApi(ResourceApi):
         result: Json = self._client.json(
             "POST", "/articles/import-document", files={"file": upload}
         )
+        return result
+
+
+class WorksApi(ResourceApi):
+    """A creator's own profile and works, and the moderation queue (spec 0004)."""
+
+    def creator(self) -> Json:
+        result: Json = self._client.json("GET", "/me/creator")
+        return result
+
+    def update_creator(self, body: Json) -> Json:
+        result: Json = self._client.json("PUT", "/me/creator", json=body)
+        return result
+
+    def mine(self, *, limit: int = 50, offset: int = 0) -> Page:
+        params = {"limit": limit, "offset": offset}
+        return Page.from_json(self._client.json("GET", "/me/works", params=params))
+
+    def get(self, slug: str) -> Json:
+        result: Json = self._client.json("GET", f"/me/works/{slug}")
+        return result
+
+    def create(self, body: Json) -> Json:
+        result: Json = self._client.json("POST", "/me/works", json=body)
+        return result
+
+    def update(self, slug: str, changes: Json) -> Json:
+        result: Json = self._client.json("PATCH", f"/me/works/{slug}", json=changes)
+        return result
+
+    def delete(self, slug: str) -> None:
+        self._client.json("DELETE", f"/me/works/{slug}")
+
+    def submit(self, slug: str, rights_declared: bool) -> Json:
+        body = {"rights_declared": rights_declared}
+        result: Json = self._client.json("POST", f"/me/works/{slug}/submit", json=body)
+        return result
+
+    def queue(self, *, limit: int = 50, offset: int = 0) -> Page:
+        params = {"limit": limit, "offset": offset}
+        return Page.from_json(self._client.json("GET", "/moderation/works", params=params))
+
+    def approve(self, slug: str) -> Json:
+        result: Json = self._client.json("POST", f"/moderation/works/{slug}/approve")
+        return result
+
+    def reject(self, slug: str, note: str) -> Json:
+        body = {"note": note}
+        result: Json = self._client.json("POST", f"/moderation/works/{slug}/reject", json=body)
+        return result
+
+    def mark_creator(self, slug: str, body: Json) -> Json:
+        result: Json = self._client.json("PATCH", f"/moderation/creators/{slug}", json=body)
         return result
 
 

@@ -23,6 +23,19 @@
   "storage_unavailable": "Dosya deposuna şu anda ulaşılamıyor. Biraz sonra tekrar deneyin.",
   "storage_not_configured": "Dosya deposu yapılandırılmamış.",
   "user_not_allowed": "Bu e-posta adresinin panele giriş izni yok.",
+  "kind_not_allowed": "Bu türde eser yükleme izniniz yok. Profilinizden alanlarınızı kontrol edin.",
+  "kind_invalid": "Bilinmeyen eser türü.",
+  "fields_invalid": "En az bir alan seçin.",
+  "rights_declaration_required": "Göndermeden önce eserin size ait olduğunu onaylayın.",
+  "audio_required": "İlahi için bir ses dosyası (MP3) yükleyin.",
+  "cover_required": "İlahi için bir kapak fotoğrafı yükleyin.",
+  "image_required": "Bu tür için bir görsel yükleyin.",
+  "body_required": "Eserin metnini yazın.",
+  "work_not_submittable": "Bu eser şu anda gönderilemez.",
+  "work_not_pending": "Bu eser incelemede değil.",
+  "review_note_required": "Reddetmek için bir not yazın.",
+  "external_url_invalid": "Bağlantı https:// ile başlamalı.",
+  "field_not_editable": "Bu alan değiştirilemez.",
   "panel_not_allowed": "Bu hesap panele giremez. Üye hesapları siteden giriş yapar.",
   "user_exists": "Bu e-posta adresiyle bir kullanıcı zaten var.",
   "forbidden_role": "Bu işlem için yetkiniz yok.",
@@ -60,6 +73,11 @@
 {% set NOTICE_TEXTS = {
   "saved": "Kaydedildi.",
   "deleted": "Silindi.",
+  "choose_fields": "Hoş geldiniz! Önce hangi alanlarda üretim yaptığınızı seçin.",
+  "work_submitted": "Eser incelemeye gönderildi. Onaylanınca yayınlanacak.",
+  "work_published": "Eser yayınlandı.",
+  "work_approved": "Eser onaylandı ve yayınlandı.",
+  "work_rejected": "Eser reddedildi; üretici notunuzu görecek.",
 } %}
 
 {% macro error_text(code) -%}

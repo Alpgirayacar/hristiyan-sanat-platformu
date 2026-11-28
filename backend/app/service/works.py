@@ -1,0 +1,276 @@
+"""Creators' works and their moderation (docs/product-plan.md, spec 0004).
+
+Rules:
+  A creator has one profile (an `Author` tied to their user), made the first time they ask for it.
+  They pick their fields; the fields decide which kinds they may upload (`FIELD_KINDS`). Staff
+  (editor and up) may upload any kind.
+  A creator sees, edits and deletes only their own works; anyone else's is "not found". They never
+  set the status, the slug or the credits: those belong to this service and to moderators.
+  Submitting needs the rights declaration and the kind's required content. A trusted creator's
+  work is published at once; anyone else's waits in the moderation queue.
+  A moderator approves (published) or rejects with a note (rejected). A rejected work is edited and
+  submitted again. Every decision leaves a notification for the owner.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+from app.core.clock import Clock
+from app.core.errors import NotFoundError, RuleViolationError
+from app.core.pagination import Page, PageRequest
+from app.models.content import (
+    CREATOR_FIELDS,
+    KIND_ARTWORK,
+    KIND_CARTOON,
+    KIND_HYMN,
+    REVIEW_NOTE_MAX_LENGTH,
+    WORK_KINDS,
+    WORK_STATUS_DRAFT,
+    WORK_STATUS_PENDING,
+    WORK_STATUS_PUBLISHED,
+    WORK_STATUS_REJECTED,
+    Article,
+    Author,
+    CreatorField,
+)
+from app.models.social import NOTIFY_WORK_APPROVED, NOTIFY_WORK_REJECTED, Notification
+from app.repositories.unit_of_work import UnitOfWork
+from app.service.articles import ArticleInput, ArticleQuery, ArticleService
+from app.service.auth import EDITOR, Caller
+from app.service.text import SlugGenerator, summarize
+
+# What a creator may send when writing or editing their own work.
+EDITABLE = frozenset(
+    {
+        "title",
+        "summary",
+        "body_html",
+        "lyrics_html",
+        "external_url",
+        "category",
+        "cover_file_id",
+        "audio_file_id",
+        "kind",
+    }
+)
+IMAGE_KINDS = frozenset({KIND_CARTOON, KIND_ARTWORK})
+
+
+@dataclass(frozen=True)
+class WorkInput:
+    kind: str
+    title: str
+    summary: str = ""
+    body_html: str = ""
+    lyrics_html: str = ""
+    external_url: str = ""
+    category: str | None = None
+    cover_file_id: Any = None
+    audio_file_id: Any = None
+
+
+class WorkService:
+    def __init__(
+        self, uow: UnitOfWork, articles: ArticleService, slugs: SlugGenerator, clock: Clock
+    ) -> None:
+        self._uow = uow
+        self._articles = articles
+        self._slugs = slugs
+        self._clock = clock
+
+    # --- the creator's profile ---------------------------------------------------------
+
+    def profile(self, caller: Caller) -> Author:
+        """The caller's creator profile, made on first use (named after the user)."""
+        user_id = self._person(caller)
+        author = self._uow.authors.by_user(user_id)
+        if author is not None:
+            return author
+        user = self._uow.users.get(user_id)
+        if user is None:
+            raise NotFoundError("user", str(user_id))
+        name = user.name or user.email.split("@")[0]
+        repository = self._uow.authors
+        author = Author(
+            name=name,
+            slug=self._slugs.unique(name, repository.slug_taken, "creator"),
+            user_id=user_id,
+        )
+        repository.add(author)
+        self._uow.commit()
+        return author
+
+    def update_profile(
+        self, caller: Caller, fields: list[str], headline: str | None, bio: str | None
+    ) -> Author:
+        author = self.profile(caller)
+        unique = sorted(set(fields))
+        if not unique or any(field not in CREATOR_FIELDS for field in unique):
+            raise RuleViolationError("fields_invalid")
+        author.field_links = [CreatorField(author_id=author.id, field=f) for f in unique]
+        if headline is not None:
+            author.headline = headline.strip()[:200]
+            author.title = author.headline
+        if bio is not None:
+            author.bio = bio.strip()
+        self._uow.commit()
+        return author
+
+    def allowed_kinds(self, caller: Caller) -> list[str]:
+        if caller.at_least(EDITOR):
+            return list(WORK_KINDS)
+        author = self._uow.authors.by_user(self._person(caller))
+        if author is None:
+            return []
+        return [kind for kind in WORK_KINDS if author.may_upload(kind)]
+
+    # --- the creator's own works ------------------------------------------------------------
+
+    def mine(self, caller: Caller, page: PageRequest) -> Page[Article]:
+        query = ArticleQuery(owner_user_id=self._person(caller), sort="created")
+        return self._articles.search(query, page, published_only=False)
+
+    def get_own(self, caller: Caller, slug: str) -> Article:
+        work = self._uow.articles.by_slug(slug)
+        if work is None or work.owner_user_id != self._person(caller):
+            # Someone else's work is not found: no probing which slugs exist.
+            raise NotFoundError("work", slug)
+        return work
+
+    def create(self, caller: Caller, data: WorkInput) -> Article:
+        self._check_kind(caller, data.kind)
+        author = self.profile(caller)
+        return self._articles.create(
+            ArticleInput(
+                title=data.title,
+                summary=data.summary,
+                body_html=data.body_html,
+                category=data.category,
+                authors=[author.slug],
+                cover_file_id=data.cover_file_id,
+                audio_file_id=data.audio_file_id,
+                kind=data.kind,
+                lyrics_html=data.lyrics_html,
+                external_url=data.external_url,
+                owner_user_id=author.user_id,
+            )
+        )
+
+    def update(self, caller: Caller, slug: str, changes: dict[str, Any]) -> Article:
+        work = self.get_own(caller, slug)
+        unknown = set(changes) - EDITABLE
+        if unknown:
+            raise RuleViolationError("field_not_editable", ", ".join(sorted(unknown)))
+        if changes.get("kind") is not None:
+            self._check_kind(caller, changes["kind"])
+        return self._articles.update(work.slug, changes)
+
+    def delete(self, caller: Caller, slug: str) -> None:
+        work = self.get_own(caller, slug)
+        self._articles.delete(work.slug)
+
+    def submit(self, caller: Caller, slug: str, rights_declared: bool) -> Article:
+        work = self.get_own(caller, slug)
+        if not rights_declared:
+            raise RuleViolationError("rights_declaration_required")
+        if work.status not in (WORK_STATUS_DRAFT, WORK_STATUS_REJECTED):
+            raise RuleViolationError("work_not_submittable")
+        self._check_content(work)
+        now = self._clock.now()
+        work.rights_declared_at = now
+        work.review_note = ""
+        author = self._uow.authors.by_user(self._person(caller))
+        if author is not None and author.is_trusted:
+            work.status = WORK_STATUS_PUBLISHED
+            work.published_at = work.published_at or now
+        else:
+            work.status = WORK_STATUS_PENDING
+        self._uow.commit()
+        return work
+
+    # --- moderation ----------------------------------------------------------------------
+
+    def queue(self, page: PageRequest) -> Page[Article]:
+        query = ArticleQuery(status=WORK_STATUS_PENDING, sort="created")
+        return self._articles.search(query, page, published_only=False)
+
+    def approve(self, moderator: Caller, slug: str) -> Article:
+        work = self._pending(slug)
+        now = self._clock.now()
+        work.status = WORK_STATUS_PUBLISHED
+        work.published_at = work.published_at or now
+        self._decided(work, moderator, now, NOTIFY_WORK_APPROVED)
+        self._uow.commit()
+        return work
+
+    def reject(self, moderator: Caller, slug: str, note: str) -> Article:
+        note = note.strip()
+        if not note:
+            raise RuleViolationError("review_note_required")
+        work = self._pending(slug)
+        work.status = WORK_STATUS_REJECTED
+        work.review_note = note[:REVIEW_NOTE_MAX_LENGTH]
+        self._decided(work, moderator, self._clock.now(), NOTIFY_WORK_REJECTED)
+        self._uow.commit()
+        return work
+
+    def mark_creator(self, slug: str, trusted: bool | None, featured: bool | None) -> Author:
+        """Admins: trusted creators publish without review; featured ones are shown first."""
+        author = self._uow.authors.by_slug(slug)
+        if author is None:
+            raise NotFoundError("creator", slug)
+        if trusted is not None:
+            author.is_trusted = trusted
+        if featured is not None:
+            author.is_featured = featured
+        self._uow.commit()
+        return author
+
+    # --- helpers -------------------------------------------------------------------------
+
+    @staticmethod
+    def _person(caller: Caller) -> int:
+        if caller.user_id is None:
+            raise RuleViolationError("person_required")
+        return caller.user_id
+
+    def _check_kind(self, caller: Caller, kind: str) -> None:
+        if kind not in WORK_KINDS:
+            raise RuleViolationError("kind_invalid")
+        if kind not in self.allowed_kinds(caller):
+            raise RuleViolationError("kind_not_allowed")
+
+    @staticmethod
+    def _check_content(work: Article) -> None:
+        """The content each kind cannot be submitted without."""
+        if work.kind == KIND_HYMN:
+            if work.audio_file_id is None:
+                raise RuleViolationError("audio_required")
+            if work.cover_file_id is None:
+                raise RuleViolationError("cover_required")
+        elif work.kind in IMAGE_KINDS:
+            if work.cover_file_id is None:
+                raise RuleViolationError("image_required")
+        elif not summarize(work.body_html, 1):
+            raise RuleViolationError("body_required")
+
+    def _pending(self, slug: str) -> Article:
+        work = self._uow.articles.by_slug(slug)
+        if work is None:
+            raise NotFoundError("work", slug)
+        if work.status != WORK_STATUS_PENDING:
+            raise RuleViolationError("work_not_pending")
+        return work
+
+    def _decided(self, work: Article, moderator: Caller, now: Any, kind: str) -> None:
+        work.reviewed_by_user_id = moderator.user_id
+        work.reviewed_at = now
+        if work.owner_user_id is not None:
+            self._uow.session.add(
+                Notification(
+                    user_id=work.owner_user_id,
+                    type=kind,
+                    actor_user_id=moderator.user_id,
+                    article_id=work.id,
+                )
+            )

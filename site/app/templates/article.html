@@ -29,8 +29,19 @@
   </section>
   {% endif %}
 
-  {# body_html is the ONLY |safe in the site: the backend sanitized it with an allow-list HTML
-     cleaner when it was saved, so it carries no script, style or event attribute. #}
+  {# body_html and lyrics_html are the ONLY |safe in the site: the backend sanitized both with an
+     allow-list HTML cleaner when they were saved, so they carry no script, style or event
+     attribute. #}
+  {% if article.lyrics_html %}
+  <section aria-label="Sözler">
+    <h2>Sözler</h2>
+    <div>{{ article.lyrics_html | safe }}</div>
+  </section>
+  {% endif %}
+  {% if article.external_url %}
+  <p><a href="{{ article.external_url }}" rel="noopener noreferrer nofollow" target="_blank" data-click="external_video">Videoyu izle</a></p>
+  {% endif %}
+  {% if article.kind == "hymn" and article.body_html %}<h2>Hikâyesi</h2>{% endif %}
   <div>{{ article.body_html | safe }}</div>
 
   {% if article.documents %}

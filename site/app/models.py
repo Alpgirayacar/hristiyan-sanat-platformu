@@ -50,6 +50,8 @@ class ArticleItem(ApiModel):
     slug: str
     summary: str = ""
     status: str
+    # The work's form: poem, hymn, prayer, article... (docs/product-plan.md).
+    kind: str = "article"
     published_at: datetime | None = None
     view_count: int = 0
     category: Category | None = None
@@ -66,6 +68,10 @@ class ArticleDetail(ArticleItem):
     seo_description: str = ""
     audio: MediaFile | None = None
     documents: list[Attachment] = []
+    # A hymn's lyrics, cleaned by the backend like the body.
+    lyrics_html: str = ""
+    # An https link only (checked by the backend and the database), e.g. the hymn's video.
+    external_url: str = ""
 
 
 class ArticlePage(ApiModel):

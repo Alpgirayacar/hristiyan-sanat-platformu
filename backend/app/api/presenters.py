@@ -66,6 +66,7 @@ class Presenter:
             "slug": article.slug,
             "summary": article.summary,
             "status": article.status,
+            "kind": article.kind,
             "published_at": article.published_at,
             "view_count": article.view_count,
             "category": self.category(article.category),
@@ -91,6 +92,9 @@ class Presenter:
             seo_description=article.seo_description,
             audio=self.file(article.audio),
             documents=documents,
+            lyrics_html=article.lyrics_html,
+            external_url=article.external_url,
+            review_note=article.review_note,
         )
 
     # --- visitor numbers (spec 0002) ---------------------------------------------------------

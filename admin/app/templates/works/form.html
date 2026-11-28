@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+{% import "_ui.html" as ui %}
+{% import "works/_names.html" as names %}
+{% from "_messages.html" import error_box %}
+{% set kind_name = names.KIND_NAMES.get(data.kind, data.kind) %}
+{% set is_hymn = data.kind == "hymn" %}
+{% set is_image = data.kind in image_kinds %}
+{% set has_audio = data.kind in audio_kinds %}
+{% set editable = not work or work.status in ("draft", "rejected", "published", "pending") %}
+{% block title %}{{ kind_name }}{{ " düzenle" if work else " yükle" }}{% endblock %}
+{% block content %}
+{% call ui.header(kind_name ~ (" düzenle" if work else " yükle"), url_for('works.mine'), "Eserlerim") %}
+{%- if work %}{{ ui.badge(work.status, names.STATUS_NAMES) }}{% endif %}
+{%- endcall %}
+{{ error_box(error) }}
+{% if work and work.status == "rejected" and work.review_note %}
+<p class="flash flash-error" role="status">Moderatör notu: {{ work.review_note }}</p>
+{% endif %}
+{% if work and work.status == "pending" %}
+<p class="flash flash-success" role="status">Bu eser incelemede. Onaylanınca yayınlanacak.</p>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data"
+      action="{{ url_for('works.update', slug=work.slug) if work else url_for('works.create', kind=data.kind) }}"
+      class="card form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <fieldset class="form-section">
+    <legend>{{ kind_name }}</legend>
+    <div class="form-group">
+      <label for="f-title">Başlık</label>
+      <input type="text" id="f-title" name="title" value="{{ data.title }}" required maxlength="300">
+    </div>
+    <div class="form-group">
+      <label for="f-category">Konu (isteğe bağlı)</label>
+      <select id="f-category" name="category">
+        <option value="">Konu yok</option>
+        {% for topic in topics %}<option value="{{ topic.slug }}" {% if topic.slug == data.category %}selected{% endif %}>{{ topic.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="f-summary">Kısa açıklama</label>
+      <textarea id="f-summary" name="summary" rows="2" maxlength="500">{{ data.summary }}</textarea>
+      <span class="hint">Boş bırakılırsa metinden üretilir.</span>
+    </div>
+  </fieldset>
+
+  {% if is_hymn %}
+  <fieldset class="form-section">
+    <legend>Ses ve kapak</legend>
+    {% if work and work.audio %}<audio controls preload="none" src="{{ work.audio.url }}" class="audio-preview"></audio>{% endif %}
+    <div class="form-group">
+      <label for="f-audio">{{ "Ses dosyasını değiştir" if work and work.audio else "Ses dosyası" }} (MP3)</label>
+      <input type="file" id="f-audio" name="audio" accept="audio/mpeg,.mp3">
+    </div>
+    {% if work and work.cover %}<img src="{{ work.cover.url }}" alt="Kapak fotoğrafı" class="media-preview">{% endif %}
+    <div class="form-group">
+      <label for="f-cover">{{ "Kapak fotoğrafını değiştir" if work and work.cover else "Kapak fotoğrafı" }} (JPEG, PNG, WebP)</label>
+      <input type="file" id="f-cover" name="cover" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label for="f-url">YouTube bağlantısı (isteğe bağlı)</label>
+      <input type="url" id="f-url" name="external_url" value="{{ data.external_url }}" maxlength="500" placeholder="https://www.youtube.com/watch?v=…">
+    </div>
+  </fieldset>
+  <fieldset class="form-section">
+    <legend>Sözler ve hikâyesi</legend>
+    <div class="form-group">
+      <label for="f-lyrics">Sözler</label>
+      <textarea id="f-lyrics" name="lyrics" rows="10">{{ data.lyrics }}</textarea>
+    </div>
+    <div class="form-group">
+      <label for="f-body">İlahinin hikâyesi</label>
+      <textarea id="f-body" name="body" rows="6">{{ data.body }}</textarea>
+    </div>
+  </fieldset>
+  {% elif is_image %}
+  <fieldset class="form-section">
+    <legend>Görsel</legend>
+    {% if work and work.cover %}<img src="{{ work.cover.url }}" alt="Görsel" class="media-preview">{% endif %}
+    <div class="form-group">
+      <label for="f-cover">{{ "Görseli değiştir" if work and work.cover else "Görsel" }} (JPEG, PNG, WebP)</label>
+      <input type="file" id="f-cover" name="cover" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label for="f-body">Açıklama</label>
+      <textarea id="f-body" name="body" rows="4">{{ data.body }}</textarea>
+    </div>
+  </fieldset>
+  {% else %}
+  <fieldset class="form-section">
+    <legend>Metin</legend>
+    <div class="form-group">
+      <label for="f-body">{{ "Şiir" if data.kind == "poem" else "Metin" }}</label>
+      <textarea id="f-body" name="body" rows="16">{{ data.body }}</textarea>
+      <span class="hint">Satır sonları korunur; paragrafları boş bir satırla ayırın.</span>
+    </div>
+    {% if has_audio %}
+    {% if work and work.audio %}<audio controls preload="none" src="{{ work.audio.url }}" class="audio-preview"></audio>{% endif %}
+    <div class="form-group">
+      <label for="f-audio">Ses kaydı (isteğe bağlı, MP3)</label>
+      <input type="file" id="f-audio" name="audio" accept="audio/mpeg,.mp3">
+    </div>
+    {% endif %}
+    {% if work and work.cover %}<img src="{{ work.cover.url }}" alt="Kapak" class="media-preview">{% endif %}
+    <div class="form-group">
+      <label for="f-cover">Kapak görseli (isteğe bağlı)</label>
+      <input type="file" id="f-cover" name="cover" accept="image/*">
+    </div>
+  </fieldset>
+  {% endif %}
+
+  <div class="form-actions"><button type="submit" class="btn btn-primary">{{ "Kaydet" if work else "Taslak olarak kaydet" }}</button></div>
+</form>
+
+{% if work and work.status in ("draft", "rejected") %}
+<form method="post" action="{{ url_for('works.submit', slug=work.slug) }}" class="card form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset class="form-section">
+    <legend>Yayına gönder</legend>
+    <label class="checkbox-label">
+      <input type="checkbox" name="rights_declared" value="1" required>
+      Bu eser bana aittir ya da paylaşma hakkım var; telif sorumluluğu bana aittir.
+    </label>
+  </fieldset>
+  <div class="form-actions"><button type="submit" class="btn btn-primary">İncelemeye gönder</button></div>
+</form>
+{% endif %}
+{% if work and work.status != "published" %}
+{{ ui.delete_form(url_for('works.delete', slug=work.slug), "Bu eser silinsin mi?", "Eseri sil", small=false) }}
+{% endif %}
+{% endblock %}

@@ -6,10 +6,12 @@ from typing import Any
 
 from flask import session
 
+# The roles that may use the panel, lowest first. A member (site and app only) is not here.
+ROLE_CREATOR = "creator"
 ROLE_EDITOR = "editor"
 ROLE_ADMIN = "admin"
 ROLE_SUPERADMIN = "superadmin"
-RANK = {ROLE_EDITOR: 1, ROLE_ADMIN: 2, ROLE_SUPERADMIN: 3}
+RANK = {ROLE_CREATOR: 1, ROLE_EDITOR: 2, ROLE_ADMIN: 3, ROLE_SUPERADMIN: 4}
 
 _ACCESS = "access_token"
 _REFRESH = "refresh_token"

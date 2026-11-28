@@ -41,7 +41,8 @@ def _published_only(caller: Caller) -> bool:
 def list_articles(
     services: Services,
     caller: CurrentCaller,
-    status: Annotated[str | None, Query(pattern="^(draft|published)$")] = None,
+    status: Annotated[str | None, Query(pattern="^(draft|pending|published|rejected)$")] = None,
+    kind: Annotated[str | None, Query(max_length=30)] = None,
     category: Annotated[str | None, Query(max_length=200)] = None,
     tag: Annotated[str | None, Query(max_length=200)] = None,
     author: Annotated[str | None, Query(max_length=200)] = None,
@@ -50,7 +51,7 @@ def list_articles(
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> PageOut[ArticleItem]:
-    query = ArticleQuery(status, category, tag, author, search, sort)  # type: ignore[arg-type]
+    query = ArticleQuery(status, category, tag, author, search, sort, kind)  # type: ignore[arg-type]
     page = services.articles.search(query, PageRequest(limit, offset), _published_only(caller))
     present = Presenter(services)
     return PageOut[ArticleItem](

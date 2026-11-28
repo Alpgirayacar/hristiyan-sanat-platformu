@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% import "_ui.html" as ui %}
+{% import "works/_names.html" as names %}
+{% block title %}Eserlerim{% endblock %}
+{% block content %}
+{% call ui.header("Eserlerim") %}{% endcall %}
+
+<section class="card form-card">
+  <h2>Yeni eser yükle</h2>
+  <p class="hint">Alanlarınıza göre yükleyebileceğiniz türler. Alanlarınızı <a href="{{ url_for('works.profile') }}">profilinizden</a> değiştirebilirsiniz.</p>
+  <div class="form-actions">
+    {% for kind in creator.allowed_kinds %}
+    {{ ui.new_button(url_for('works.new', kind=kind), names.KIND_NAMES[kind] ~ " yükle") }}
+    {% endfor %}
+  </div>
+</section>
+
+{% if page.items %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Başlık</th><th>Tür</th><th>Durum</th><th>Konu</th><th class="col-num">Görüntülenme</th></tr></thead>
+    <tbody>
+      {% for work in page.items %}
+      <tr>
+        <td><a class="row-link" href="{{ url_for('works.edit', slug=work.slug) }}">{{ work.title }}</a></td>
+        <td>{{ names.KIND_NAMES.get(work.kind, work.kind) }}</td>
+        <td>{{ ui.badge(work.status, names.STATUS_NAMES) }}</td>
+        <td>{{ work.category.name if work.category else "—" }}</td>
+        <td class="col-num">{{ work.view_count }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{{ ui.empty("Henüz eseriniz yok. Yukarıdaki düğmelerden ilkini yükleyin.") }}
+{% endif %}
+{% endblock %}

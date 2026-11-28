@@ -27,6 +27,7 @@ from app.views import (
     site_settings,
     taxonomy,
     users,
+    works,
 )
 
 SESSION_LIFETIME = timedelta(hours=12)
@@ -76,6 +77,8 @@ class PanelApp:
             site_settings.blueprint,
             redirects.blueprint,
             users.blueprint,
+            works.blueprint,
+            works.moderation,
         ):
             app.register_blueprint(blueprint)
         app.context_processor(self._template_context)

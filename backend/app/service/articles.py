@@ -20,7 +20,7 @@ from app.core.clock import Clock
 from app.core.errors import ConflictError, NotFoundError, RuleViolationError
 from app.core.pagination import Page, PageRequest
 from app.models.base import STATUS_DRAFT, STATUS_PUBLISHED, STATUSES
-from app.models.content import SUMMARY_MAX_LENGTH, Article, ArticleAuthor
+from app.models.content import SUMMARY_MAX_LENGTH, WORK_KINDS, Article, ArticleAuthor
 from app.models.files import (
     KIND_AUDIO,
     KIND_DOCUMENT,
@@ -47,6 +47,8 @@ class ArticleQuery:
     author: str | None = None
     search: str | None = None
     sort: ArticleSort = "published"
+    kind: str | None = None
+    owner_user_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,13 @@ class ArticleInput:
     cover_file_id: uuid.UUID | None = None
     audio_file_id: uuid.UUID | None = None
     documents: list[AttachmentInput] = field(default_factory=list)
+    kind: str | None = None
+    lyrics_html: str | None = None
+    external_url: str | None = None
+    owner_user_id: int | None = None
+
+
+EXTERNAL_URL_MAX_LENGTH = 500
 
 
 class ArticleService:
@@ -96,6 +105,8 @@ class ArticleService:
             author_id=self._id_of(self._uow.authors, query.author),
             search=(query.search or "").strip()[:100] or None,
             sort=query.sort,
+            kind=query.kind,
+            owner_user_id=query.owner_user_id,
         )
         if -1 in (criteria.category_id, criteria.tag_id, criteria.author_id):
             return Page([], 0, page.limit, page.offset)
@@ -162,6 +173,16 @@ class ArticleService:
                 setattr(article, name, str(data[name]).strip())
         if data.get("body_html") is not None:
             article.body_html = self._sanitizer.clean(data["body_html"])
+        if data.get("lyrics_html") is not None:
+            article.lyrics_html = self._sanitizer.clean(data["lyrics_html"])
+        if data.get("kind") is not None:
+            if data["kind"] not in WORK_KINDS:
+                raise RuleViolationError("kind_invalid")
+            article.kind = data["kind"]
+        if data.get("external_url") is not None:
+            article.external_url = _external_url(str(data["external_url"]))
+        if data.get("owner_user_id") is not None:
+            article.owner_user_id = int(data["owner_user_id"])
         if data.get("summary") is not None:
             article.summary = str(data["summary"]).strip()[:SUMMARY_MAX_LENGTH]
         if not article.summary:
@@ -280,3 +301,13 @@ class ArticleService:
 
 def _unique(values: Sequence[str]) -> list[str]:
     return list(dict.fromkeys(v for v in values if v))
+
+
+def _external_url(value: str) -> str:
+    """Empty, or an https link (a hymn's video). Never javascript:, data: or plain http."""
+    value = value.strip()
+    if not value:
+        return ""
+    if len(value) > EXTERNAL_URL_MAX_LENGTH or not value.startswith("https://") or " " in value:
+        raise RuleViolationError("external_url_invalid")
+    return value
