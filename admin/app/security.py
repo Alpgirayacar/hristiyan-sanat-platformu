@@ -2,10 +2,10 @@
 
 from urllib.parse import urlsplit
 
-from flask import Response, redirect, request, url_for
+from flask import Response, abort, redirect, request, url_for
 from werkzeug.wrappers import Response as WerkzeugResponse
 
-from app.session_store import TokenStore
+from app.session_store import ROLE_EDITOR, TokenStore
 
 # Endpoints anyone may open without a session.
 PUBLIC_ENDPOINTS = frozenset(
@@ -19,6 +19,11 @@ PUBLIC_ENDPOINTS = frozenset(
         "static",
     }
 )
+# What a creator (the only panel role below editor) may open: their own works and profile, the
+# start page (it sends them to their works) and signing out. Every other page, also any page
+# added later, is for editors and up (closed by default, like the backend's permission table).
+CREATOR_BLUEPRINTS = frozenset({"works"})
+CREATOR_ENDPOINTS = frozenset({"dashboard.index", "auth.logout"})
 
 
 class SecurityHeaders:
@@ -72,3 +77,23 @@ class LoginGuard:
             return None
         next_path = request.full_path.rstrip("?") if request.method == "GET" else ""
         return redirect(url_for("auth.login", next=safe_next_path(next_path)))
+
+
+class StaffGuard:
+    """Below editor, only the creator pages open; every other page answers 403 before any
+    backend call. A convenience only: the backend checks every call itself. Runs after
+    LoginGuard, so here the user is signed in (or the page is public)."""
+
+    def __init__(self, tokens: TokenStore) -> None:
+        self._tokens = tokens
+
+    def __call__(self) -> None:
+        user = self._tokens.user
+        endpoint = request.endpoint
+        if user is None or endpoint is None or endpoint in PUBLIC_ENDPOINTS:
+            return  # public pages; an unknown path becomes the 404 page
+        if user.at_least(ROLE_EDITOR):
+            return
+        if request.blueprint in CREATOR_BLUEPRINTS or endpoint in CREATOR_ENDPOINTS:
+            return
+        abort(403)
