@@ -70,6 +70,11 @@ class StoredFile(Entity):
     height: Mapped[int | None] = mapped_column(Integer)
     duration_seconds: Mapped[int | None] = mapped_column(Integer)
     uploaded_by: Mapped[str] = mapped_column(String(EMAIL_MAX_LENGTH), default="")
+    # The user who uploaded it (spec 0006): a creator may link only their own uploads to a work.
+    # Empty for files uploaded before 0006 by an address that is no longer a user.
+    uploaded_by_user_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
