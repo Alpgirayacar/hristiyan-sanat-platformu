@@ -156,3 +156,25 @@ def test_a_trusted_creator_publishes_without_review(api: Api) -> None:
         f"{ME}/works/{slug}/submit", json={"rights_declared": True}, headers=poet
     )
     assert sent.json()["status"] == "published"
+
+
+def test_editing_a_published_work_sends_it_back_to_review(api: Api) -> None:
+    poet = _creator(api, "sair@example.com", ["poet"])
+    slug = api.client.post(
+        f"{ME}/works",
+        json={"kind": "poem", "title": "Bir", "body_html": "<p>dize</p>"},
+        headers=poet,
+    ).json()["slug"]
+    api.client.post(f"{ME}/works/{slug}/submit", json={"rights_declared": True}, headers=poet)
+    editor = api.headers_for("editor")
+    api.client.post(f"/api/v1/moderation/works/{slug}/approve", headers=editor)
+    assert api.client.get(f"/api/v1/articles/{slug}", headers=api.site).status_code == 200
+    edited = api.client.patch(
+        f"{ME}/works/{slug}", json={"body_html": "<p>baska bir sey</p>"}, headers=poet
+    )
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["status"] == "pending"
+    # The new content is not on the site until a moderator approves it again.
+    assert api.client.get(f"/api/v1/articles/{slug}", headers=api.site).status_code == 404
+    queue = api.client.get("/api/v1/moderation/works", headers=editor).json()
+    assert slug in [item["slug"] for item in queue["items"]]

@@ -31,6 +31,7 @@ from app.core.logging import (
 from app.core.rate_limit import SlidingWindowRateLimiter
 from app.core.security_headers import SecurityHeadersMiddleware, headers_for
 from app.integrations.storage import FileStorage
+from app.service.auth import CREATOR
 from app.service.registry import ServiceContainer
 
 logger = logging.getLogger("app.errors")
@@ -98,7 +99,9 @@ class AuditMiddleware:
             await self.app(scope, receive, remember_status)
         finally:
             caller = scope.get("state", {}).get("caller")
-            if caller is not None and caller.is_person:
+            # Panel roles only (creator and up): a member's likes and follows are everyday
+            # activity, not administration, and would fill the log with personal data.
+            if caller is not None and caller.is_person and caller.at_least(CREATOR):
                 await run_in_threadpool(
                     self._record,
                     caller.email or "",

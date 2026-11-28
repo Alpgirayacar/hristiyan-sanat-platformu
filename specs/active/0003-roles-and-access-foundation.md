@@ -1,7 +1,10 @@
 # Spec 0003 — Roles and access foundation (mini)
 <!-- Written in English at the project owner's request (they do not read Turkish). -->
 
-- Status: Draft
+- Status: Superseded — written on a branch from before specs 0003–0005 of `main`. Most of it was
+  built there (`0003-giris-butonlari-ve-deneme-hesaplari.md`, `0004-uretici-yukleme-alani.md`);
+  the remaining points (backend panel gate, audit scope) were done on branch
+  `guvenlik-duzeltmeleri`. Kept as the reviewer's record.
 - Mode: solo
 - Plan: below
 - Source: owner request 2026-11-28 — "security, authorization and authentication; build what works locally"

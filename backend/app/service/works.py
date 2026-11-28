@@ -163,7 +163,19 @@ class WorkService:
             raise RuleViolationError("field_not_editable", ", ".join(sorted(unknown)))
         if changes.get("kind") is not None:
             self._check_kind(caller, changes["kind"])
+        if work.status == WORK_STATUS_PUBLISHED and not self._skips_review(caller):
+            # An approved work edited by its creator is reviewed again before it shows. Set
+            # before the save, so the new content is never live for a moment (same commit).
+            work.status = WORK_STATUS_PENDING
+            work.review_note = ""
         return self._articles.update(work.slug, changes)
+
+    def _skips_review(self, caller: Caller) -> bool:
+        """Editors and up, and trusted creators, publish without review."""
+        if caller.at_least(EDITOR):
+            return True
+        author = self._uow.authors.by_user(self._person(caller))
+        return author is not None and author.is_trusted
 
     def delete(self, caller: Caller, slug: str) -> None:
         work = self.get_own(caller, slug)

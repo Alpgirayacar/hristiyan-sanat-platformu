@@ -16,6 +16,9 @@
 {% if work and work.status == "rejected" and work.review_note %}
 <p class="flash flash-error" role="status">Moderatör notu: {{ work.review_note }}</p>
 {% endif %}
+{% if work and work.status == "published" %}
+<p class="flash flash-success" role="status">Bu eser yayında. Değişiklik kaydederseniz eser yeniden incelemeye girer ve onaylanana kadar sitede görünmez.</p>
+{% endif %}
 {% if work and work.status == "pending" %}
 <p class="flash flash-success" role="status">Bu eser incelemede. Onaylanınca yayınlanacak.</p>
 {% endif %}
