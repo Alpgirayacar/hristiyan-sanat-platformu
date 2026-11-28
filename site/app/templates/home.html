@@ -1,7 +1,32 @@
 {% extends "base.html" %}
+{% import "_names.html" as names %}
 {% block title %}Ana sayfa{% endblock %}
+{% block body_class %}page-home{% endblock %}
 {% block main %}
-<h1>Son yazılar</h1>
-{% include "_article_list.html" %}
-<p><a href="{{ paths.ARTICLES }}">Tüm yazılar</a></p>
+<section class="hero">
+  <div>
+    <h1>İçerisi Seni Çağırıyor</h1>
+    <hr class="rule">
+    <p class="lead">Hikâyeler, şiirler, ilahiler, makaleler ve daha birçok özgün içerik üretmek, okumak ve paylaşmak için CALMIH seni çağırıyor!</p>
+  </div>
+  {% set favorite = picks.favorite if picks else none %}
+  <aside class="favorite" aria-label="Haftanın favorisi">
+    <h2>Haftanın Favorisi</h2>
+    {% if favorite %}
+    <p class="favorite-title">{{ favorite.title }}</p>
+    <p class="favorite-meta">
+      {{ names.KIND_NAMES.get(favorite.kind, "Eser") }}{% if favorite.authors %} · {{ favorite.authors[0].name }}{% endif %} · {{ favorite.like_count }} beğeni
+    </p>
+    <a class="read-more" href="{{ paths.article(favorite.slug) }}" data-click="favorite">Tamamını oku <span class="arrow" aria-hidden="true">→</span></a>
+    {% else %}
+    <p class="favorite-title">Bu hafta henüz beğeni yok. İlk beğeniyi sen ver!</p>
+    {% endif %}
+  </aside>
+</section>
+
+<section class="home-latest" aria-labelledby="latest-title">
+  <h2 id="latest-title">Son eserler</h2>
+  {% include "_article_list.html" %}
+  <p><a class="more-link" href="{{ paths.ARTICLES }}">Tüm eserler →</a></p>
+</section>
 {% endblock %}

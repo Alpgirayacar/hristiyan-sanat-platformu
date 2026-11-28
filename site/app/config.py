@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     # Local only: the Google / Apple buttons sign in as a demo account, no provider involved.
     # Refused on an https address (see _dev_login_local_only).
     dev_login: bool = False
+    # Where creators sign in and upload ("Yazar ol"): the panel's public address.
+    panel_url: AnyHttpUrl = AnyHttpUrl("http://localhost:9090")
 
     @field_validator("media_origin")
     @classmethod

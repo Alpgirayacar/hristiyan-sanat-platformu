@@ -2,7 +2,7 @@
 {% block title %}{{ article.seo_title or article.title }}{% endblock %}
 {% block description %}{{ article.seo_description or article.summary }}{% endblock %}
 {% block main %}
-<article>
+<article class="work">
   <header>
     <h1>{{ article.title }}</h1>
     {% if article.published_at %}<p>Yayın tarihi: <time datetime="{{ article.published_at.isoformat() }}">{{ article.published_at | local_date }}</time></p>{% endif %}
@@ -11,7 +11,7 @@
       {% for author in article.authors %}<span>{{ author.name }}{% if author.title %} ({{ author.title }}){% endif %}</span>{% if not loop.last %}, {% endif %}{% endfor %}
     </p>
     {% endif %}
-    {% if article.category %}<p>Kategori: <a href="{{ paths.category(article.category.slug) }}">{{ article.category.name }}</a></p>{% endif %}
+    {% if article.category %}<p>Konu: <a href="{{ paths.category(article.category.slug) }}">{{ article.category.name }}</a></p>{% endif %}
   </header>
 
   <section aria-label="Etkileşim" class="reactions">

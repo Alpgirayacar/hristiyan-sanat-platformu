@@ -2,6 +2,7 @@
 {% block title %}Kaydettiklerim{% endblock %}
 {% block meta %}<meta name="robots" content="noindex">{% endblock %}
 {% block main %}
+<div class="feed-main prose-page">
 <h1>Kaydettiklerim</h1>
 {% if articles %}
 {% include "_article_list.html" %}
@@ -9,4 +10,5 @@
 {% else %}
 <p>Henüz kaydettiğin bir eser yok. Bir eserin sayfasında "Kaydet"e bas.</p>
 {% endif %}
+</div>
 {% endblock %}

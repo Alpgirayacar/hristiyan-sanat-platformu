@@ -1,1 +1,387 @@
-/* Placeholder. Each project designs its own look here; the base template ships with none. */
+/* CALMIH — the public site's look (designs 1–6, Nov 2026).
+   Home: coral → purple gradient with cream display type. Forms: yellow → orange with teal.
+   Feed: white with a gradient rule and a sidebar. No inline styles anywhere (CSP). */
+
+:root {
+  --coral: #ff5a5f;
+  --purple: #8e4dff;
+  --cream: #ecdfc4;
+  --gold: #c9a24a;
+  --yellow: #ffdf5d;
+  --orange: #ff8c4b;
+  --teal: #0e8aa0;
+  --teal-dark: #0a6b7c;
+  --ink: #1d1a22;
+  --muted: #6b6475;
+  --line: #e7e2ec;
+  --paper: #ffffff;
+  --hero: linear-gradient(90deg, var(--coral) 0%, var(--purple) 100%);
+  --form: linear-gradient(90deg, var(--yellow) 0%, var(--yellow) 52%, var(--orange) 100%);
+  --display: "Anton", "Bebas Neue", Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --body: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 14px;
+  --wide: 1200px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+h1, h2, h3 { line-height: 1.15; }
+button, .button {
+  font: inherit;
+  cursor: pointer;
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* --- header (every page) ------------------------------------------------------------ */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 14px clamp(16px, 3vw, 32px);
+  border-bottom: 3px solid transparent;
+  border-image: var(--hero) 1;
+  background: var(--paper);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: 34px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.brand img { height: 44px; width: auto; }
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-nav a {
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+.site-nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.member {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+}
+.member form { margin: 0; }
+.member button {
+  border: 1px solid currentColor;
+  background: transparent;
+  border-radius: 999px;
+  padding: 4px 14px;
+  color: inherit;
+}
+.avatar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.avatar-link svg { width: 40px; height: 40px; }
+
+/* The home page's header sits on the gradient. */
+.page-home { background: var(--hero); color: var(--cream); min-height: 100vh; }
+.page-home .site-header { background: transparent; border-bottom: 3px solid var(--cream); border-image: none; }
+.page-home .brand { color: var(--cream); }
+.page-home .brand img { filter: invert(93%) sepia(12%) saturate(452%) hue-rotate(345deg); }
+
+main { display: block; }
+
+/* --- home (design 1) --------------------------------------------------------------------- */
+
+.hero {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 110px) clamp(16px, 4vw, 48px) 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.hero h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(56px, 9vw, 120px);
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: var(--cream);
+}
+.hero .rule { width: 96px; height: 2px; margin: 36px 0 18px 32px; background: var(--gold); border: 0; }
+.hero .lead { max-width: 34em; margin: 0 0 0 28px; font-size: 19px; color: var(--cream); }
+.favorite {
+  position: relative;
+  padding-top: 8px;
+}
+.favorite h2 {
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 34px;
+  border-bottom: 2px solid var(--cream);
+}
+.favorite .favorite-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.12;
+}
+.favorite .favorite-meta { margin: 10px 0 0; font-size: 15px; opacity: 0.9; }
+.read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  font-family: var(--display);
+  font-size: 34px;
+  text-decoration: none;
+  color: var(--cream);
+}
+.read-more .arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--purple);
+  font-size: 30px;
+  line-height: 1;
+}
+.home-latest {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px) 64px;
+}
+.home-latest h2 { font-family: var(--display); font-weight: 400; font-size: 32px; margin: 0 0 16px; }
+.page-home .card { background: rgba(255, 255, 255, 0.94); color: var(--ink); }
+.page-home .more-link { color: var(--cream); font-weight: 700; }
+.page-home footer { color: var(--cream); border-top-color: rgba(236, 223, 196, 0.5); }
+
+/* --- feed (design 5): list on the left, the week's picks on the right ---------------------- */
+
+.feed {
+  max-width: var(--wide);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.feed-main { padding: 32px clamp(16px, 3vw, 32px) 56px; }
+.feed-main h1 { font-family: var(--display); font-weight: 400; font-size: 44px; margin: 0 0 22px; }
+.feed-side {
+  padding: 32px 24px;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, var(--purple), var(--coral)) 1;
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.pick {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  background: var(--paper);
+}
+.pick h2 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
+.pick img { margin: 0 auto 12px; border-radius: 10px; }
+.pick .pick-name { font-family: var(--display); font-size: 26px; margin: 4px 0; }
+.pick p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+.card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.card .author-photo {
+  width: 88px; height: 88px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: linear-gradient(135deg, var(--yellow), var(--orange));
+  display: grid; place-items: center;
+  font-family: var(--display); font-size: 36px; color: var(--ink);
+}
+.card .kind {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.card h2 { margin: 2px 0 6px; font-size: 22px; }
+.card h2 a { text-decoration: none; }
+.card h2 a:hover { text-decoration: underline; }
+.card .meta { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.card .preview { margin: 0; }
+.card .cover { margin-top: 12px; border-radius: 10px; max-height: 260px; object-fit: cover; width: 100%; }
+.empty { color: var(--muted); }
+
+.pager { display: flex; gap: 16px; align-items: center; margin-top: 28px; }
+.pager a { font-weight: 700; color: var(--teal-dark); }
+
+/* --- a work's page ------------------------------------------------------------------------- */
+
+.work {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 24px) 64px;
+}
+.work h1 { font-family: var(--display); font-weight: 400; font-size: clamp(40px, 6vw, 64px); margin: 0 0 10px; letter-spacing: 0.02em; }
+.work header p { margin: 4px 0; color: var(--muted); }
+.work figure { margin: 24px 0; }
+.work figure img { border-radius: var(--radius); }
+.work audio { width: 100%; margin: 8px 0 16px; }
+.work h2 { font-size: 22px; margin-top: 32px; }
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.reactions p { margin: 0 10px 0 0; font-weight: 700; }
+.reactions form { margin: 0; }
+.reactions button {
+  border: 2px solid var(--purple);
+  background: transparent;
+  color: var(--purple);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+}
+.reactions button[aria-pressed="true"] { background: var(--hero); border-color: transparent; color: #fff; }
+
+/* --- sign-in and forms (designs 3 and 4) ---------------------------------------------------- */
+
+.page-form { background: var(--form); min-height: 100vh; }
+.page-form .site-header { background: transparent; border-image: none; border-bottom: 1px solid rgba(14, 138, 160, 0.5); }
+.form-sheet {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px clamp(16px, 4vw, 40px) 64px;
+}
+.form-sheet .sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+.form-sheet .sheet-brand { display: flex; align-items: center; gap: 18px; font-size: clamp(40px, 7vw, 72px); letter-spacing: 0.02em; }
+.form-sheet .sheet-brand img { height: clamp(70px, 10vw, 124px); width: auto; }
+.form-sheet .tab {
+  background: var(--teal);
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 18px;
+}
+.form-sheet h1 { color: var(--teal-dark); font-size: 28px; margin: 0 0 8px; }
+.form-sheet p { color: var(--teal-dark); }
+.provider-buttons { display: grid; gap: 14px; max-width: 420px; margin: 28px 0; }
+.provider {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+  border: 0;
+}
+.provider:hover { background: var(--teal-dark); }
+.provider[disabled] { opacity: 0.55; cursor: not-allowed; }
+.account-list { display: grid; gap: 10px; max-width: 520px; }
+.account-list form { margin: 0; }
+.account-list button {
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--teal);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+.account-list button:hover { background: #fff; }
+.form-note { font-size: 14px; color: var(--teal-dark); }
+
+/* --- KVKK and other long text ---------------------------------------------------------------- */
+
+.prose-page { max-width: 900px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 64px; }
+.prose-page h1 { font-family: var(--display); font-weight: 400; font-size: 46px; margin-top: 0; }
+.prose-page table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 15px; }
+.prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.prose-page th { background: #f6f2fa; }
+
+/* --- footer ----------------------------------------------------------------------------------- */
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 20px clamp(16px, 3vw, 32px);
+  font-size: 14px;
+  color: var(--muted);
+}
+footer a { color: inherit; }
+
+/* --- narrow screens ---------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; }
+  .feed { grid-template-columns: 1fr; }
+  .feed-side { border-left: 0; border-top: 3px solid var(--purple); border-image: none; }
+}
+@media (max-width: 600px) {
+  .site-header { flex-wrap: wrap; gap: 12px; }
+  .member { margin-left: 0; width: 100%; }
+  .site-nav a { font-size: 19px; }
+  .card { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .card .author-photo { width: 56px; height: 56px; font-size: 24px; }
+  .hero .rule, .hero .lead { margin-left: 0; }
+}

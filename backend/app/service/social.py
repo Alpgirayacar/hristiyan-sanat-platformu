@@ -10,13 +10,33 @@ Rules:
 """
 
 from dataclasses import dataclass
+from datetime import timedelta
 
+from app.core.clock import Clock
 from app.core.errors import NotFoundError, RuleViolationError
 from app.core.pagination import Page, PageRequest
-from app.models.content import WORK_STATUS_PUBLISHED, Article, Author
+from app.models.content import (
+    KIND_ARTWORK,
+    KIND_CARTOON,
+    WORK_STATUS_PUBLISHED,
+    Article,
+    Author,
+)
 from app.models.social import NOTIFY_LIKE, NOTIFY_NEW_FOLLOWER, Notification
 from app.repositories.unit_of_work import UnitOfWork
 from app.service.auth import Caller
+
+DISCOVER_WINDOW = timedelta(days=7)
+IMAGE_KINDS = (KIND_CARTOON, KIND_ARTWORK)
+
+
+@dataclass(frozen=True)
+class Discover:
+    """The home page's picks: the week's favourite work, creator and image."""
+
+    favorite: Article | None
+    top_creator: Author | None
+    top_image: Article | None
 
 
 @dataclass(frozen=True)
@@ -29,8 +49,19 @@ class WorkState:
 
 
 class SocialService:
-    def __init__(self, uow: UnitOfWork) -> None:
+    def __init__(self, uow: UnitOfWork, clock: Clock) -> None:
         self._uow = uow
+        self._clock = clock
+
+    def discover(self) -> Discover:
+        """Most liked in the last 7 days; falls back to the most liked ever."""
+        since = self._clock.now() - DISCOVER_WINDOW
+        likes = self._uow.likes
+        return Discover(
+            favorite=likes.top_work(since),
+            top_creator=likes.top_creator(since),
+            top_image=likes.top_work(since, IMAGE_KINDS),
+        )
 
     # --- likes and saves ---------------------------------------------------------------
 

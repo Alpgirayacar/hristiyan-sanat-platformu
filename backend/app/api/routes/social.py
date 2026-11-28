@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query
 from app.api.deps import CurrentCaller, Services
 from app.api.presenters import Presenter
 from app.api.schemas.common import OutputModel, PageOut
-from app.api.schemas.content import ArticleItem
+from app.api.schemas.content import ArticleItem, AuthorOut
 from app.core.pagination import MAX_LIMIT, PageRequest
 from app.service.auth import Caller
 
@@ -21,6 +21,12 @@ class WorkStateOut(OutputModel):
     following: list[str]
 
 
+class DiscoverOut(OutputModel):
+    favorite: ArticleItem | None
+    top_creator: AuthorOut | None
+    top_image: ArticleItem | None
+
+
 class FollowOut(OutputModel):
     slug: str
     name: str
@@ -31,6 +37,18 @@ def _state(services: Services, caller: Caller, slug: str) -> WorkStateOut:
     state = services.social.state(caller, slug)
     return WorkStateOut(
         liked=state.liked, saved=state.saved, like_count=state.like_count, following=state.following
+    )
+
+
+@router.get("/discover", response_model=DiscoverOut)
+def discover(services: Services, _: CurrentCaller) -> DiscoverOut:
+    """The home page's picks (published works only)."""
+    picks = services.social.discover()
+    present = Presenter(services)
+    return DiscoverOut(
+        favorite=present.article_item(picks.favorite) if picks.favorite else None,
+        top_creator=present.author(picks.top_creator) if picks.top_creator else None,
+        top_image=present.article_item(picks.top_image) if picks.top_image else None,
     )
 
 

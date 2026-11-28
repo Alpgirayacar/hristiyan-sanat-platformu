@@ -1,17 +1,31 @@
+{% import "_names.html" as names %}
 {% if articles %}
-<ul>
+<ul class="card-list">
   {% for a in articles %}
+  {% set author = a.authors[0] if a.authors else none %}
   <li>
-    <article>
-      <h2><a href="{{ paths.article(a.slug) }}">{{ a.title }}</a></h2>
-      {% if a.published_at %}<time datetime="{{ a.published_at.isoformat() }}">{{ a.published_at | local_date }}</time>{% endif %}
-      {% if a.cover %}<img src="{{ a.cover.url }}" alt="" loading="lazy"{% if a.cover.width %} width="{{ a.cover.width }}" height="{{ a.cover.height }}"{% endif %}>{% endif %}
-      {% if a.summary %}<p>{{ a.summary }}</p>{% endif %}
-      {% if a.category %}<p>Kategori: <a href="{{ paths.category(a.category.slug) }}">{{ a.category.name }}</a></p>{% endif %}
+    <article class="card">
+      {% if author and author.avatar %}
+      <img class="author-photo" src="{{ author.avatar.url }}" alt="{{ author.name }}" loading="lazy" width="88" height="88">
+      {% else %}
+      <div class="author-photo" aria-hidden="true">{{ (author.name if author else a.title)[:1] }}</div>
+      {% endif %}
+      <div>
+        <span class="kind">{{ names.KIND_NAMES.get(a.kind, "Eser") }}</span>
+        <h2><a href="{{ paths.article(a.slug) }}">{{ a.title }}</a></h2>
+        <p class="meta">
+          {% if author %}{{ author.name }} · {% endif %}
+          {% if a.published_at %}<time datetime="{{ a.published_at.isoformat() }}">{{ a.published_at | local_date }}</time>{% endif %}
+          {% if a.category %} · Konu: <a href="{{ paths.category(a.category.slug) }}">{{ a.category.name }}</a>{% endif %}
+          {% if a.like_count %} · {{ a.like_count }} beğeni{% endif %}
+        </p>
+        {% if a.summary %}<p class="preview">{{ a.summary }}</p>{% endif %}
+        {% if a.cover %}<img class="cover" src="{{ a.cover.url }}" alt="" loading="lazy"{% if a.cover.width %} width="{{ a.cover.width }}" height="{{ a.cover.height }}"{% endif %}>{% endif %}
+      </div>
     </article>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p>Henüz yazı yok.</p>
+<p class="empty">Henüz eser yok.</p>
 {% endif %}

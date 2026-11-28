@@ -13,6 +13,7 @@ Rules:
 """
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from app.core.clock import Clock
@@ -54,6 +55,22 @@ EDITABLE = frozenset(
     }
 )
 IMAGE_KINDS = frozenset({KIND_CARTOON, KIND_ARTWORK})
+
+
+@dataclass(frozen=True)
+class ProfileInput:
+    """The writer sign-up form (design 3). `None` leaves a public field as it is."""
+
+    fields: list[str]
+    accuracy_confirmed: bool
+    display_name: str | None = None
+    full_name: str | None = None
+    headline: str | None = None
+    bio: str | None = None
+    pastor_name: str | None = None
+    special_data_consent: bool = False
+    birth_date: date | None = None
+    city: str | None = None
 
 
 @dataclass(frozen=True)
@@ -100,19 +117,42 @@ class WorkService:
         self._uow.commit()
         return author
 
-    def update_profile(
-        self, caller: Caller, fields: list[str], headline: str | None, bio: str | None
-    ) -> Author:
+    def update_profile(self, caller: Caller, data: ProfileInput) -> Author:
+        """The writer sign-up form. The pastor's name needs explicit consent (KVKK art. 6);
+        clearing the name withdraws the consent."""
+        if not data.accuracy_confirmed:
+            raise RuleViolationError("accuracy_confirmation_required")
         author = self.profile(caller)
-        unique = sorted(set(fields))
+        unique = sorted(set(data.fields))
         if not unique or any(field not in CREATOR_FIELDS for field in unique):
             raise RuleViolationError("fields_invalid")
+        pastor_name = (data.pastor_name or "").strip()
+        if pastor_name and not data.special_data_consent:
+            raise RuleViolationError("special_data_consent_required")
+        today = self._clock.now().date()
+        if data.birth_date is not None and not (date(1900, 1, 1) <= data.birth_date <= today):
+            raise RuleViolationError("birth_date_invalid")
         author.field_links = [CreatorField(author_id=author.id, field=f) for f in unique]
-        if headline is not None:
-            author.headline = headline.strip()[:200]
+        if data.display_name is not None:
+            if not data.display_name.strip():
+                raise RuleViolationError("name_required")
+            author.name = data.display_name.strip()[:200]
+        if data.headline is not None:
+            author.headline = data.headline.strip()[:200]
             author.title = author.headline
-        if bio is not None:
-            author.bio = bio.strip()
+        if data.bio is not None:
+            author.bio = data.bio.strip()
+        if data.full_name is not None:
+            user = self._uow.users.get(self._person(caller))
+            if user is not None:
+                user.name = data.full_name.strip()[:200]
+        author.pastor_name = pastor_name[:200]
+        if pastor_name:
+            author.special_data_consent_at = author.special_data_consent_at or self._clock.now()
+        else:
+            author.special_data_consent_at = None
+        author.birth_date = data.birth_date
+        author.city = (data.city or "").strip()[:100]
         self._uow.commit()
         return author
 

@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     secure_cookies: bool = True
     # Where uploaded files are served from (file store or CDN); allowed in CSP img-src/media-src.
     media_origin: Origin | None = None
+    # The public site's address (links to its KVKK page from the writer form).
+    site_url: AnyHttpUrl = AnyHttpUrl("http://localhost:8080")
     # The largest upload the panel accepts (MiB); larger requests are refused before reading.
     upload_max_mb: int = Field(default=100, ge=1, le=2000)
 

@@ -1,0 +1,26 @@
+{#- The feed's sidebar (design 5): the week's most liked creator and image. -#}
+<aside class="feed-side" aria-label="Haftanın öne çıkanları">
+  <section class="pick">
+    <h2>Bu hafta en çok beğeni alan yazar</h2>
+    {% if picks and picks.top_creator %}
+    {% if picks.top_creator.avatar %}<img src="{{ picks.top_creator.avatar.url }}" alt="" width="96" height="96">{% endif %}
+    <p class="pick-name">{{ picks.top_creator.name }}</p>
+    {% if picks.top_creator.title %}<p>{{ picks.top_creator.title }}</p>{% endif %}
+    {% if picks.top_creator.bio %}<p>{{ picks.top_creator.bio }}</p>{% endif %}
+    {% else %}
+    <p>Henüz beğeni yok.</p>
+    {% endif %}
+  </section>
+  <section class="pick">
+    <h2>En çok beğeni alan resim</h2>
+    {% if picks and picks.top_image %}
+    <a href="{{ paths.article(picks.top_image.slug) }}">
+      {% if picks.top_image.cover %}<img src="{{ picks.top_image.cover.url }}" alt="{{ picks.top_image.title }}">{% endif %}
+      <span class="pick-name">{{ picks.top_image.title }}</span>
+    </a>
+    <p>{{ picks.top_image.like_count }} beğeni</p>
+    {% else %}
+    <p>Henüz beğenilen bir resim yok.</p>
+    {% endif %}
+  </section>
+</aside>
